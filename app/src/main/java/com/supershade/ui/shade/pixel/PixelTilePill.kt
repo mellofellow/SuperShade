@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -72,6 +73,8 @@ fun PixelTilePill(
     onRemove: (() -> Unit)? = null,
     isEditing: Boolean = false,
     isDragging: Boolean = false,
+    showLabel: Boolean = true,
+    circleSize: androidx.compose.ui.unit.Dp = 50.dp,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -203,60 +206,46 @@ fun PixelTilePill(
                 shadowElevation = if (isDragging) 12f else 0f
             },
     ) {
-        Surface(
-            shape = pillShape,
-            color = pillBgColor,
-            border = getCardBorder(alpha = if (isActive) 0.12f else 0.30f),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(68.dp)
-                .clip(pillShape)
-                .combinedClickable(
-                    interactionSource = interactionSource,
-                    indication = null,
-                    onClick = {
-                        if (!isEditing) {
-                            if (tile.capability != TileCapability.READ_ONLY) {
-                                if (isActive) haptics.tileToggleOff() else haptics.tileToggleOn()
-                            }
-                            onClick()
-                        }
-                    },
-                    onLongClick = {
-                        if (!isEditing && onLongClick != null) {
-                            haptics.sheetDetent()
-                            onLongClick()
-                        }
-                    },
-                )
-                .semantics {
-                    role = Role.Switch
-                    stateDescription = if (isActive) "Active" else "Inactive"
-                },
+         Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Row(
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .size(circleSize)
+                    .clip(CircleShape)
+                    .background(pillBgColor)
+                    .combinedClickable(
+                        interactionSource = interactionSource,
+                        indication = null,
+                        onClick = {
+                            if (!isEditing) {
+                                if (tile.capability != TileCapability.READ_ONLY) {
+                                    if (isActive) haptics.tileToggleOff() else haptics.tileToggleOn()
+                                }
+                                onClick()
+                            }
+                        },
+                        onLongClick = {
+                            if (!isEditing && onLongClick != null) {
+                                haptics.sheetDetent()
+                                onLongClick()
+                            }
+                        },
+                    )
+                    .semantics {
+                        role = Role.Switch
+                        stateDescription = if (isActive) "Active" else "Inactive"
+                    },
+                contentAlignment = Alignment.Center,
             ) {
-                // Morphing Squircle / Circle Icon Container
-                Box(
-                    modifier = Modifier
-                        .size(46.dp)
-                        .graphicsLayer {
-                            scaleX = iconContainerScale
-                            scaleY = iconContainerScale
-                        }
-                        .background(iconContainerColor, shape = morphShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val resolvedIcon = tileIcon(tile.id, isActive, tile.subtitle)
-                    if (resolvedIcon != Icons.Filled.Widgets) {
+                val resolvedIcon = tileIcon(tile.id, isActive, tile.subtitle)
+                if (resolvedIcon != Icons.Filled.Widgets) {
                     Icon(
                         imageVector = resolvedIcon,
-                        contentDescription = null,
-                        tint = iconTint,
+                        contentDescription = displayLabel,
+                        tint = onPillColor,
                         modifier = Modifier
                             .size(22.dp)
                             .graphicsLayer {
@@ -266,8 +255,8 @@ fun PixelTilePill(
                 } else if (tile.customIcon != null) {
                     androidx.compose.foundation.Image(
                         bitmap = tile.customIcon,
-                        contentDescription = null,
-                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(iconTint),
+                        contentDescription = displayLabel,
+                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(onPillColor),
                         modifier = Modifier
                             .size(22.dp)
                             .graphicsLayer {
@@ -277,8 +266,8 @@ fun PixelTilePill(
                 } else {
                     Icon(
                         imageVector = Icons.Filled.Widgets,
-                        contentDescription = null,
-                        tint = iconTint,
+                        contentDescription = displayLabel,
+                        tint = onPillColor,
                         modifier = Modifier
                             .size(22.dp)
                             .graphicsLayer {
@@ -288,60 +277,19 @@ fun PixelTilePill(
                 }
             }
 
-            Spacer(modifier = Modifier.width(10.dp))
-
-                // Title and Subtitle with Live Dot
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Text(
-                        text = displayLabel,
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp,
-                            letterSpacing = 0.15.sp,
-                        ),
-                        color = onPillColor,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        if (dotWidth > 0.dp) {
-                            Box(
-                                modifier = Modifier
-                                    .size(width = dotWidth, height = 6.dp)
-                                    .clip(CircleShape)
-                                    .background(onPillColor.copy(alpha = 0.85f)),
-                            )
-                        }
-                        Text(
-                            text = subtitleText,
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                fontSize = 11.5.sp,
-                                fontWeight = FontWeight.Normal,
-                            ),
-                            color = onPillColor.copy(alpha = if (isActive) 0.85f else 0.70f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-
-                // Trailing expander chevron for expandable tiles
-                if (isExpandable && !isEditing) {
-                    Icon(
-                        imageVector = Icons.Default.ChevronRight,
-                        contentDescription = null,
-                        tint = onPillColor.copy(alpha = if (isActive) 0.75f else 0.50f),
-                        modifier = Modifier
-                            .padding(end = 2.dp)
-                            .size(18.dp),
-                    )
-                }
+            if (showLabel) {
+                Text(
+                    text = displayLabel,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 11.sp,
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
 
