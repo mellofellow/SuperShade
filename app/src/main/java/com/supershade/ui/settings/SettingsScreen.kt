@@ -1345,7 +1345,7 @@ fun SettingsScreen(
                                         Text(
                                             text = when (selectedTheme) {
                                                 is ShadeTheme.OneUI -> "One UI 9 ↻"
-                                                is ShadeTheme.Pixel -> "Pixel ↻"
+                                                is ShadeTheme.Pixel -> "1+Pixel ↻"
                                                 is ShadeTheme.PureMaterial -> "Material ↻"
                                                 is ShadeTheme.Nothing -> "Nothing ↻"
                                                 is ShadeTheme.Cyberpunk -> "Cyberpunk ↻"
@@ -2222,7 +2222,7 @@ fun SettingsScreen(
                         ShadeTheme.Nothing,
                         ShadeTheme.Cyberpunk,
                     )
-                    val labels = listOf("One UI 8", "Pixel", "Material", "Nothing", "Cyberpunk")
+                    val labels = listOf("One UI 8", "1+Pixel", "Material", "Nothing", "Cyberpunk")
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         themes.forEachIndexed { index, theme ->
                             SegmentedButton(
