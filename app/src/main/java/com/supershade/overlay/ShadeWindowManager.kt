@@ -91,13 +91,6 @@ class ShadeWindowManager(
                 preferredRefreshRate = 120f
             }
         }
-        // Android 12+ window compositor blur — rich frosted glass blur behind the overlay.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            @Suppress("DEPRECATION")
-            flags = flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
-            val density = context.resources.displayMetrics.density
-            blurBehindRadius = (28 * density).toInt().coerceIn(75, 115)
-        }
     }
 
     init {
@@ -113,23 +106,9 @@ class ShadeWindowManager(
 
     private fun applyBackdropTheme(backdrop: BackdropTheme, opacity: Float = 0.78f) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val density = context.resources.displayMetrics.density
-            if (opacity >= 0.99f || backdrop == BackdropTheme.OPAQUE) {
-                @Suppress("DEPRECATION")
-                params.flags = params.flags and WindowManager.LayoutParams.FLAG_BLUR_BEHIND.inv()
-                params.blurBehindRadius = 0
-            } else {
-                @Suppress("DEPRECATION")
-                params.flags = params.flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
-                val targetRadius = when (backdrop) {
-                    BackdropTheme.TRANSPARENT -> (16 * density).toInt().coerceIn(35, 60)
-                    BackdropTheme.LIQUID_GLASS -> (24 * density).toInt().coerceIn(60, 95)
-                    BackdropTheme.FROSTED_GLASS -> (28 * density).toInt().coerceIn(75, 115)
-                    BackdropTheme.BLURRY -> (45 * density).toInt().coerceIn(120, 160)
-                    else -> ((15f + (opacity * 34f)) * density).toInt().coerceIn(35, 160)
-                }
-                params.blurBehindRadius = targetRadius
-            }
+            @Suppress("DEPRECATION")
+            params.flags = params.flags and WindowManager.LayoutParams.FLAG_BLUR_BEHIND.inv()
+            params.blurBehindRadius = 0
             overlayView?.let { view ->
                 if (view.isAttachedToWindow) {
                     try {
@@ -225,7 +204,7 @@ class ShadeWindowManager(
         val viewToRemove = overlayView
         val ownerToStop = lifecycleOwner
         hideJob = scope.launch {
-            delay(260L)
+            delay(140L)
             if (viewToRemove != null) {
                 try {
                     windowManager.removeView(viewToRemove)
