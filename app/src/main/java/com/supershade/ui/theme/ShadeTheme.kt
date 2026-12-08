@@ -4,7 +4,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 
 sealed class ShadeTheme {
     data object OneUI : ShadeTheme()
-    data object 1+ : ShadeTheme()
+    data object OnePlus : ShadeTheme()
     data object PureMaterial : ShadeTheme()
     data object Nothing : ShadeTheme()
     data object Cyberpunk : ShadeTheme()
