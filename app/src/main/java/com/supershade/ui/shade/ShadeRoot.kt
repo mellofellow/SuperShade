@@ -203,8 +203,8 @@ fun ShadeRoot(
     val density = LocalDensity.current
     val screenHeightDp = LocalConfiguration.current.screenHeightDp.dp
     val screenHeightPx = with(density) { screenHeightDp.toPx() }.coerceAtLeast(1f)
-    val dismissThresholdPx = with(density) { 96.dp.toPx() }
-    val velocityThresholdPxPerSec = with(density) { 850.dp.toPx() }
+    val dismissThresholdPx = with(density) { 54.dp.toPx() }
+    val velocityThresholdPxPerSec = with(density) { 450.dp.toPx() }
     val maxHorizontalPanPx = with(density) { 60.dp.toPx() }
 
     var openTimeMs by remember { mutableStateOf(System.currentTimeMillis()) }
@@ -259,7 +259,7 @@ fun ShadeRoot(
             openTimeMs = System.currentTimeMillis()
             dragOffset.snapTo(0f)
             horizontalPanOffset.snapTo(0f)
-            delay(400L)
+            delay(120L)
             isSettled = true
         } else {
             isSettled = false
@@ -411,13 +411,13 @@ fun ShadeRoot(
                                 val edgeZonePx = (28f * px).toInt()
                                 val headerZonePx = (72f * px).toInt()
                                 val bottomHomeZonePx = (80f * px).toInt()
-                                val minSwipeUp = (110f * px).toInt()
+                                val minSwipeUp = (56f * px).toInt()
                                 val slopeMin = 0.55f
 
                                 awaitEachGesture {
                                     val down = awaitFirstDown(requireUnconsumed = false)
-                                    // Ignore touches that began during the initial 400ms settle window to avoid catching the opening swipe
-                                    if (System.currentTimeMillis() - openTimeMs < 400L) {
+                                    // Ignore touches that began during the initial 120ms settle window to avoid catching the opening swipe
+                                    if (System.currentTimeMillis() - openTimeMs < 120L) {
                                         return@awaitEachGesture
                                     }
                                     var consumed = false
@@ -654,10 +654,10 @@ fun ShadeRoot(
                                                 orientation = Orientation.Vertical,
                                                 enabled = !isEditingTiles,
                                                 state = rememberDraggableState { delta ->
-                                                    if (delta > 10f && !isQsExpanded) {
+                                                    if (delta > 6f && !isQsExpanded) {
                                                         haptics.sheetDetent()
                                                         viewModel.setQsExpanded(true)
-                                                    } else if (delta < -10f && isQsExpanded) {
+                                                    } else if (delta < -6f && isQsExpanded) {
                                                         haptics.sheetDetent()
                                                         viewModel.setQsExpanded(false)
                                                     }
