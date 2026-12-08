@@ -259,7 +259,7 @@ fun ShadeRoot(
             openTimeMs = System.currentTimeMillis()
             dragOffset.snapTo(0f)
             horizontalPanOffset.snapTo(0f)
-            delay(120L)
+            delay(350L)
             isSettled = true
         } else {
             isSettled = false
@@ -417,7 +417,7 @@ fun ShadeRoot(
                                 awaitEachGesture {
                                     val down = awaitFirstDown(requireUnconsumed = false)
                                     // Ignore touches that began during the initial 120ms settle window to avoid catching the opening swipe
-                                    if (System.currentTimeMillis() - openTimeMs < 120L) {
+                                    if (System.currentTimeMillis() - openTimeMs < 350L) {
                                         return@awaitEachGesture
                                     }
                                     var consumed = false
