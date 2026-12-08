@@ -88,7 +88,7 @@ fun PixelQuickSettingsGrid(
     val displayedTiles = when {
         isEditing -> tiles
         isExpanded -> tiles
-        else -> tiles.take(4)
+        else -> tiles.take(6)
     }
 
     Column(
@@ -184,10 +184,12 @@ fun PixelQuickSettingsGrid(
                 onRemoveTile = onRemoveTile,
             )
         } else {
+            val columns = if (isExpanded) 4 else 6
+            val circleSize = if (isExpanded) 52.dp else 44.dp
             displayedTiles.chunked(2).forEach { rowTiles ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(if (isExpanded) 12.dp else 6.dp),
                 ) {
                     rowTiles.forEach { tile ->
                         Box(modifier = Modifier.weight(1f)) {
@@ -196,10 +198,12 @@ fun PixelQuickSettingsGrid(
                                 onClick = { onTileClick(tile) },
                                 onLongClick = onTileLongClick?.let { cb -> { cb(tile) } },
                                 isEditing = false,
+                                showLabel = isExpanded,
+                                circleSize = circleSize,
                             )
                         }
                     }
-                    if (rowTiles.size < 2) {
+                    repeat(columns - rowTiles.size) {
                         Spacer(modifier = Modifier.weight(1f))
                     }
                 }
@@ -372,13 +376,13 @@ private fun DraggablePixelTileGrid(
             },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            previewTiles.chunked(2).forEachIndexed { rowIdx, rowTiles ->
+            previewTiles.chunked(4).forEachIndexed { rowIdx, rowTiles ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     rowTiles.forEachIndexed { colIdx, tile ->
-                        val globalIndex = rowIdx * 2 + colIdx
+                        val globalIndex = rowIdx * 4 + colIdx
                         val isDragging = dragIndex >= 0 && tiles.getOrNull(dragIndex) == tile
 
                         Box(
@@ -410,7 +414,7 @@ private fun DraggablePixelTileGrid(
                             )
                         }
                     }
-                    if (rowTiles.size < 2) {
+                        repeat(4 - rowTiles.size) { 
                         Spacer(modifier = Modifier.weight(1f))
                     }
                 }
