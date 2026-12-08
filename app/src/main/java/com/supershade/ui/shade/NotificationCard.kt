@@ -190,8 +190,8 @@ fun NotificationCard(
     FluidSwipeToDismiss(
         state = swipeState,
         onDismissed = { onDismiss() },
-        enableStartToEnd = notification.isClearable,
-        enableEndToStart = notification.isClearable,
+        enableStartToEnd = true,
+        enableEndToStart = true,
         modifier = modifier.fillMaxWidth(),
         backgroundContent = {
             val isSwiping = !swipeState.isAtRest
