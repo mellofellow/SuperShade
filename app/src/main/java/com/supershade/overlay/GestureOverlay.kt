@@ -32,7 +32,7 @@ class GestureOverlay(
     private var overlayView: View? = null
 
     private val captureHeight = run {
-        val extra = (20 * context.resources.displayMetrics.density).toInt()
+        val extra = (30 * context.resources.displayMetrics.density).toInt()
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
             try {
                 val insets = windowManager?.currentWindowMetrics?.windowInsets?.getInsetsIgnoringVisibility(
@@ -81,7 +81,7 @@ class GestureOverlay(
         var velocityTracker: VelocityTracker? = null
         val density = context.resources.displayMetrics.density
         // Responsive pull threshold: 14dp downward motion
-        val dragThreshold = (14f * density).coerceAtLeast(20f)
+        val dragThreshold = (8f * density).coerceAtLeast(12f)
 
         val view = View(context).apply {
             setOnTouchListener { v, event ->
@@ -129,8 +129,8 @@ class GestureOverlay(
                             return@setOnTouchListener true
                         }
 
-                        val isFlingDown = !isBrightnessScrubbing && yVelocity > (750f * density) && deltaY > (8f * density) && deltaY > deltaX
-                        val isStandardPull = !isBrightnessScrubbing && deltaY > dragThreshold && deltaY > deltaX * 1.05f
+                        val isFlingDown = !isBrightnessScrubbing && yVelocity > (400f * density) && deltaY > (6f * density) && deltaY > deltaX
+                        val isStandardPull = !isBrightnessScrubbing && deltaY > dragThreshold && deltaY > deltaX * 0.75f
 
                         // Fluid pull trigger: downward fling or standard downward gesture (> 46 degrees)
                         if (!triggered && (isFlingDown || isStandardPull)) {
