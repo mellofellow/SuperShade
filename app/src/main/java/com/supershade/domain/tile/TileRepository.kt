@@ -149,14 +149,14 @@ class TileRepository(
 
     private suspend fun loadTiles() {
         val userConfigured = try { settings?.enabledTiles?.first() ?: emptyList() } catch (_: Exception) { emptyList() }
-        val tokens = if (userConfigured.isNotEmpty()) {
+        val tokens = if (userConfigured.size >= 6) {
             userConfigured
         } else {
             val raw = governor.getCurrentTiles()
-            if (raw.isNotBlank()) raw.split(",").map { it.trim() }
-            else DEFAULT_TILES
+            val systemTokens = if (raw.isNotBlank()) raw.split(",").map { it.trim() }.filter { it.isNotBlank() } else emptyList()
+            val base = (userConfigured + systemTokens).distinct()
+            if (base.size >= 8) base else (base + DEFAULT_TILES).distinct()
         }
-
         _tiles.value = tokens.map { token ->
             val id = componentToId[token] ?: token
             val canonical = canonicalTileId(id)
