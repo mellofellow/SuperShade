@@ -118,7 +118,7 @@ class NotificationRepository(
 
     // key → timestamp when snooze expires; in-memory only, reset on service restart
     private val snoozedUntil = mutableMapOf<String, Long>()
-
+    private val dismissedOngoingKeys = mutableSetOf<String>()
     private fun sortNotifications(list: List<ShadeNotification>): List<ShadeNotification> {
         val pinned = _pinnedKeys.value
         return list.sortedWith(
@@ -229,7 +229,7 @@ class NotificationRepository(
 
         if (shade.title.isBlank() && shade.text.isBlank()) return
         if (isSnoozed(shade.key)) return
-
+        if (shade.key in dismissedOngoingKeys) return
         // Capture whether this key is genuinely new BEFORE updating the list.
         val isNew = _notifications.value.none { it.key == shade.key }
 
@@ -284,8 +284,8 @@ class NotificationRepository(
     fun cancelAndRemove(key: String) {
         val target = _notifications.value.find { it.key == key }
         if (target != null) {
-            if (target.isClearable) {
-                _lastDismissed.value = target
+            if (!target.isClearable || target.isOngoing) {
+                dismissedOngoingKeys.add(key)
             }
             val elapsed = System.currentTimeMillis() - target.postTime
             val isFast = elapsed in 0..4000L
