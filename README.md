@@ -98,6 +98,7 @@ adb shell dumpsys activity services | grep ShadeService
 
 [Apache 2.0](LICENSE)
 
+
 Built with [Jetpack Compose](https://developer.android.com/jetpack/compose), [Koin](https://insert-koin.io/), [Shizuku](https://github.com/RikkaApps/Shizuku), and [Coil](https://coil-kt.github.io/coil/).
 
 </details>
