@@ -278,7 +278,7 @@ class ShadeSettings(private val context: Context) {
             "material" -> ShadeTheme.PureMaterial
             "nothing" -> ShadeTheme.Nothing
             "cyberpunk" -> ShadeTheme.Cyberpunk
-            else -> ShadeTheme.OneUI
+            else -> ShadeTheme.Pixel
         }
     }
 
@@ -381,7 +381,7 @@ class ShadeSettings(private val context: Context) {
             "always_notifs" -> SplitGestureMode.ALWAYS_NOTIFICATIONS
             "always_qs" -> SplitGestureMode.ALWAYS_QUICK_SETTINGS
             "together" -> SplitGestureMode.TOGETHER
-            else -> SplitGestureMode.SEPARATE_70_30
+            else -> SplitGestureMode.TOGETHER
         }
     }
 
