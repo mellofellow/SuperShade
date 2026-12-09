@@ -6,6 +6,9 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
@@ -99,41 +102,63 @@ fun FluidSwipeToDismiss(
         state.scope.launch { state.offset.snapTo(cur + effective) }
     }
 
-    Box(modifier = modifier) {
-        Box(modifier = Modifier.matchParentSize()) { backgroundContent() }
-        Box(
-            modifier = Modifier
-                .onSizeChanged { state.widthPx = it.width.toFloat().coerceAtLeast(1f) }
-                .graphicsLayer {
-                    translationX = state.offset.value
-                    rotationZ = (state.offset.value / state.widthPx) * 3.5f
-                }
-                .draggable(
-                    orientation = Orientation.Horizontal,
-                    state = draggableState,
-                    startDragImmediately = abs(state.offset.value) > 2f,
-                    onDragStopped = { velocity ->
-                        val o = state.offset.value
-                        val dir = sign(o)
-                        val flung = abs(velocity) > flingVelocityPx && sign(velocity) == dir && abs(o) > 8f
-                        val commit = dir != 0f && allowed(dir) && (abs(o) > state.thresholdPx || flung)
-                        if (commit) {
-                            haptics.notificationDismissCommit()
-                            state.offset.animateTo(
-                                dir * state.widthPx * 1.2f,
-                                spring(Spring.DampingRatioNoBouncy, 420f),
-                                initialVelocity = velocity,
-                            )
-                            currentOnDismissed(dir > 0f)
-                        } else {
-                            state.offset.animateTo(
-                                0f,
-                                spring(0.62f, 450f),
-                                initialVelocity = velocity,
-                            )
-                        }
-                    },
-                ),
-        ) { content() }
-    }
-}
+ Box(modifier = modifier) {
+     Box(modifier = Modifier.matchParentSize()) { backgroundContent() }
+     Box(
+         modifier = Modifier
+             .onSizeChanged { state.widthPx = it.width.toFloat().coerceAtLeast(1f) }
+             .graphicsLayer {
+                 translationX = state.offset.value
+                 rotationZ = (state.offset.value / state.widthPx) * 3.5f
+             }
+             .pointerInput(Unit) {
+                 val velocityTracker = VelocityTracker()
+                 detectHorizontalDragGestures(
+                     onDragStart = {
+                         velocityTracker.resetTracking()
+                     },
+                     onHorizontalDrag = { change, dragAmount ->
+                         change.consume()
+                         velocityTracker.addPosition(change.uptimeMillis, change.position)
+                         val cur = state.offset.value
+                         val dir = if (cur != 0f) sign(cur) else sign(dragAmount)
+                         val effective = if (allowed(if (dragAmount != 0f) sign(cur + dragAmount) else dir)) {
+                             dragAmount
+                         } else {
+                             dragAmount * 0.18f
+                         }
+                         state.scope.launch { state.offset.snapTo(cur + effective) }
+                     },
+                     onDragEnd = {
+                         val velocity = velocityTracker.calculateVelocity().x
+                         val o = state.offset.value
+                         val dir = sign(o)
+                         val flung = abs(velocity) > flingVelocityPx && sign(velocity) == dir && abs(o) > 8f
+                         val commit = dir != 0f && allowed(dir) && (abs(o) > state.thresholdPx || flung)
+                         state.scope.launch {
+                             if (commit) {
+                                 haptics.notificationDismissCommit()
+                                 state.offset.animateTo(
+                                     dir * state.widthPx * 1.2f,
+                                     spring(Spring.DampingRatioNoBouncy, 420f),
+                                     initialVelocity = velocity,
+                                 )
+                                 currentOnDismissed(dir > 0f)
+                             } else {
+                                 state.offset.animateTo(
+                                     0f,
+                                     spring(0.62f, 450f),
+                                     initialVelocity = velocity,
+                                 )
+                             }
+                         }
+                     },
+                     onDragCancel = {
+                         state.scope.launch {
+                             state.offset.animateTo(0f, spring(0.62f, 450f))
+                         }
+                     },
+                 )
+             },
+     ) { content() }
+ }
