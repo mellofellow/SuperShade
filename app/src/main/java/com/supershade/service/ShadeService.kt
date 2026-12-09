@@ -95,7 +95,7 @@ class ShadeService : Service() {
         notificationRepo.newNotifications
             .onEach { notification ->
                 if (!shadeViewModel.state.value.isOpen) {
-                    headsUpOverlay.show(notification)
+                    //headsUpOverlay.show(notification)
                 }
             }
             .launchIn(scope)
@@ -110,7 +110,7 @@ class ShadeService : Service() {
                 val key = media.title to media.artist
                 if (key != lastMediaKey && media.title.isNotBlank()) {
                     lastMediaKey = key
-                    headsUpOverlay.showMedia(
+                    //headsUpOverlay.showMedia(
                         media = media,
                         onPlayPause = { shadeViewModel.mediaPlayPause() },
                         onSkipNext = { shadeViewModel.mediaSkipNext() },
