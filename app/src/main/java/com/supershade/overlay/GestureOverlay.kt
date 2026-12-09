@@ -69,7 +69,7 @@ private val captureHeight = (140 * context.resources.displayMetrics.density).toI
         val dragThreshold = (6f * density).coerceAtLeast(12f)
 
         val view = View(context).apply {
-            setBackgroundColor(0x2200FF88)
+            setBackgroundColor(0x2200FF88.toInt())
 
         val view = View(context).apply {
             setOnTouchListener { v, event ->
