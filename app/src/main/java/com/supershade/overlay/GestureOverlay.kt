@@ -31,28 +31,13 @@ class GestureOverlay(
     private val windowManager = context.getSystemService(WindowManager::class.java)
     private var overlayView: View? = null
 
-    private val captureHeight = run {
-        val extra = (64 * context.resources.displayMetrics.density).toInt()
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-            try {
-                val insets = windowManager?.currentWindowMetrics?.windowInsets?.getInsetsIgnoringVisibility(
-                    android.view.WindowInsets.Type.statusBars()
-                )
-                val top = insets?.top ?: 0
-                if (top > 0) return@run top + extra
-            } catch (_: Throwable) {}
-        }
-        val resId = context.resources.getIdentifier("status_bar_height", "dimen", "android")
-        val h = if (resId > 0) context.resources.getDimensionPixelSize(resId) else 0
-        h.coerceAtLeast((28 * context.resources.displayMetrics.density).toInt()) + extra
-    }
+private val captureHeight = (140 * context.resources.displayMetrics.density).toInt()
 
     private val params = WindowManager.LayoutParams(
         WindowManager.LayoutParams.MATCH_PARENT,
         captureHeight,
         WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
         PixelFormat.TRANSLUCENT,
     ).apply {
@@ -80,8 +65,11 @@ class GestureOverlay(
         var lastBrightnessStep = -1
         var velocityTracker: VelocityTracker? = null
         val density = context.resources.displayMetrics.density
-        // Responsive pull threshold: 14dp downward motion
+        // Responsive pull threshold: 6dp downward motion
         val dragThreshold = (6f * density).coerceAtLeast(12f)
+
+        val view = View(context).apply {
+            setBackgroundColor(0x2200FF88)
 
         val view = View(context).apply {
             setOnTouchListener { v, event ->
