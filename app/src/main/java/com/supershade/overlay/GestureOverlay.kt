@@ -32,7 +32,7 @@ class GestureOverlay(
     private var overlayView: View? = null
 
     private val captureHeight = run {
-        val extra = (30 * context.resources.displayMetrics.density).toInt()
+        val extra = (36 * context.resources.displayMetrics.density).toInt()
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
             try {
                 val insets = windowManager?.currentWindowMetrics?.windowInsets?.getInsetsIgnoringVisibility(
@@ -52,8 +52,7 @@ class GestureOverlay(
         captureHeight,
         WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
-            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
         PixelFormat.TRANSLUCENT,
     ).apply {
         gravity = Gravity.TOP or Gravity.START
