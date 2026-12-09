@@ -729,7 +729,7 @@ fun NotificationFeed(
             groups.toSections(pinnedKeys, shadeTheme)
         }
         val clearableFiltered = remember(filteredNotifications, pinnedKeys) {
-            filteredNotifications.filter { it.isClearable && it.key !in pinnedKeys }
+            filteredNotifications.filter { it.key !in pinnedKeys }
         }
 
         LazyColumn(
@@ -930,7 +930,7 @@ fun TogetherNotificationFeed(
             groups.toSections(pinnedKeys, shadeTheme)
         }
         val clearableFiltered = remember(filteredNotifications, pinnedKeys) {
-            filteredNotifications.filter { it.isClearable && it.key !in pinnedKeys }
+            filteredNotifications.filter { it.key !in pinnedKeys }
         }
 
         Column(
