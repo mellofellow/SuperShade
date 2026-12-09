@@ -32,7 +32,7 @@ class GestureOverlay(
     private var overlayView: View? = null
 
     private val captureHeight = run {
-        val extra = (36 * context.resources.displayMetrics.density).toInt()
+        val extra = (64 * context.resources.displayMetrics.density).toInt()
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
             try {
                 val insets = windowManager?.currentWindowMetrics?.windowInsets?.getInsetsIgnoringVisibility(
@@ -50,8 +50,8 @@ class GestureOverlay(
     private val params = WindowManager.LayoutParams(
         WindowManager.LayoutParams.MATCH_PARENT,
         captureHeight,
-        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
         PixelFormat.TRANSLUCENT,
     ).apply {
@@ -80,7 +80,7 @@ class GestureOverlay(
         var velocityTracker: VelocityTracker? = null
         val density = context.resources.displayMetrics.density
         // Responsive pull threshold: 14dp downward motion
-        val dragThreshold = (8f * density).coerceAtLeast(12f)
+        val dragThreshold = (6f * density).coerceAtLeast(12f)
 
         val view = View(context).apply {
             setOnTouchListener { v, event ->
@@ -128,8 +128,8 @@ class GestureOverlay(
                             return@setOnTouchListener true
                         }
 
-                        val isFlingDown = !isBrightnessScrubbing && yVelocity > (400f * density) && deltaY > (6f * density) && deltaY > deltaX
-                        val isStandardPull = !isBrightnessScrubbing && deltaY > dragThreshold && deltaY > deltaX * 0.75f
+                        val isFlingDown = !isBrightnessScrubbing && yVelocity > (250f * density) && deltaY > (4f * density)
+                        val isStandardPull = !isBrightnessScrubbing && deltaY > dragThreshold
 
                         // Fluid pull trigger: downward fling or standard downward gesture (> 46 degrees)
                         if (!triggered && (isFlingDown || isStandardPull)) {
