@@ -212,6 +212,8 @@ fun PixelQuickSettingsGrid(
                 }
             }
         }
+    }
+}
 
         // Available tiles drawer during edit
         if (isEditing) {
