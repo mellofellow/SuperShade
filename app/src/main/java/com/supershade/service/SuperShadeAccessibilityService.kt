@@ -61,7 +61,7 @@ class SuperShadeAccessibilityService : AccessibilityService() {
     private var windowManager: WindowManager? = null
     private var touchCaptureView: View? = null
     @Volatile private var isSuperShadeActive = false
-    @Volatile private var currentSplitGestureMode = com.supershade.settings.SplitGestureMode.SEPARATE_70_30
+    @Volatile private var currentSplitGestureMode = com.supershade.settings.SplitGestureMode.TOGETHER
     /** Epoch-ms of the last time SuperShade was opened via TYPE_WINDOWS_CHANGED; used to debounce false triggers. */
     @Volatile private var lastShadeOpenTimeMs = 0L
 
@@ -125,7 +125,7 @@ class SuperShadeAccessibilityService : AccessibilityService() {
         windowManager = wm
 
         val statusBarHeightPx = run {
-            val extra = (20 * resources.displayMetrics.density).toInt()
+            val extra = (36 * resources.displayMetrics.density).toInt()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 try {
                     val insets = wm.currentWindowMetrics.windowInsets.getInsetsIgnoringVisibility(
@@ -172,7 +172,7 @@ class SuperShadeAccessibilityService : AccessibilityService() {
         var velocityTracker: VelocityTracker? = null
         val density = resources.displayMetrics.density
         // Responsive pull threshold: 14dp downward motion
-        val dragThreshold = (14f * density).coerceAtLeast(20f)
+        val dragThreshold = (6f * density).coerceAtLeast(8f)
 
         val view = View(this).apply {
             setOnTouchListener { v, event ->
@@ -220,7 +220,7 @@ class SuperShadeAccessibilityService : AccessibilityService() {
                             return@setOnTouchListener true
                         }
 
-                        val isFlingDown = !isBrightnessScrubbing && yVelocity > (750f * density) && deltaY > (8f * density) && deltaY > deltaX
+                        val isFlingDown = !isBrightnessScrubbing && yVelocity > (250f * density) && deltaY > (4f * density) && deltaY > deltaX
                         val isStandardPull = !isBrightnessScrubbing && deltaY > dragThreshold && deltaY > deltaX * 1.05f
 
                         // Fluid pull trigger: downward fling or standard downward gesture (> 46 degrees)
