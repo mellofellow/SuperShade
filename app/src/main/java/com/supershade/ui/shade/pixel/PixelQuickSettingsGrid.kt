@@ -184,12 +184,15 @@ fun PixelQuickSettingsGrid(
                 onRemoveTile = onRemoveTile,
             )
         } else {
+            androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.material3.LocalMinimumInteractiveComponentSize provides 0.dp
+        ) {
             val columns = if (isExpanded) 4 else 6
-            val circleSize = if (isExpanded) 52.dp else 44.dp
-            displayedTiles.chunked(4).forEach { rowTiles ->
+            val circleSize = if (isExpanded) 52.dp else 40.dp
+            displayedTiles.chunked(columns).forEach { rowTiles ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(if (isExpanded) 12.dp else 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(if (isExpanded) 12.dp else 4.dp),
                 ) {
                     rowTiles.forEach { tile ->
                         Box(modifier = Modifier.weight(1f)) {
