@@ -263,13 +263,6 @@ class NotificationRepository(
     }
 
     
-        // Only show a heads-up peek card for genuinely new, non-summary, non-ongoing notifications.
-        // Updates to existing notifications or ongoing services shouldn't spam toasts.
-        if (isNew && !shade.isGroupSummary && !shade.isOngoing && shade.packageName != "com.supershade") {
-            _newNotifications.tryEmit(shade)
-        }
-    }
-
     fun onNotificationRemoved(key: String, reason: Int = 0) {
         activeSbns.remove(key)
         if (_voiceRecorderNotification.value?.key == key) {
