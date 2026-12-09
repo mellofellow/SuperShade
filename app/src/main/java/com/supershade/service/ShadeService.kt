@@ -71,7 +71,7 @@ class ShadeService : Service() {
         createNotificationChannel()
         startForeground(NOTIFICATION_ID, buildNotification())
 
-        var currentSplitMode = com.supershade.settings.SplitGestureMode.SEPARATE_70_30
+        var currentSplitMode = com.supershade.settings.SplitGestureMode.TOGETHER
         settings.splitGestureMode
             .onEach { currentSplitMode = it }
             .launchIn(scope)
