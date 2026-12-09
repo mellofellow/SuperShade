@@ -247,9 +247,10 @@ class NotificationRepository(
                 sortNotifications(listOf(shade) + without)
             }
         }
+
+        val template = sbn.notification?.extras?.getString(android.app.Notification.EXTRA_TEMPLATE)
         val isIncomingCall = sbn.notification?.category == android.app.Notification.CATEGORY_CALL ||
-            (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S &&
-                sbn.notification?.isStyle(android.app.Notification.CallStyle::class.java) == true)
+            template?.contains("CallStyle") == true
 
         if (isIncomingCall) {
             try {
@@ -261,6 +262,7 @@ class NotificationRepository(
         }
     }
 
+    
         // Only show a heads-up peek card for genuinely new, non-summary, non-ongoing notifications.
         // Updates to existing notifications or ongoing services shouldn't spam toasts.
         if (isNew && !shade.isGroupSummary && !shade.isOngoing && shade.packageName != "com.supershade") {
