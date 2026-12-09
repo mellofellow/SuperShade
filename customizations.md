@@ -42,6 +42,8 @@ This repository contains custom modifications to **SuperShade** tailored for a *
   * Set `enableStartToEnd = true` and `enableEndToStart = true` on all cards so ongoing/non-clearable notifications glide smoothly without 18% rubber-band resistance.
 * **`app/src/main/java/com/supershade/domain/notification/NotificationRepository.kt`**
   * Added `dismissedOngoingKeys` so manually swiped ongoing/media alerts (e.g., Podcast Republic) remain hidden until `refresh()` is triggered.
+  * Detected incoming calls (`Notification.CATEGORY_CALL` or `EXTRA_TEMPLATE` containing `CallStyle`) inside `onNotificationPosted` to send `fullScreenIntent` / `contentIntent` and emit `_newNotifications`, ensuring unlocked incoming calls pop up even while **Block System Shade** is active.
+
 * **`app/src/main/java/com/supershade/ui/shade/NotificationFeed.kt`**
   * Removed the `it.isClearable` restriction from `clearableFiltered` so **Clear all** dismisses all unpinned notifications.
 
@@ -66,6 +68,8 @@ This repository contains custom modifications to **SuperShade** tailored for a *
    adb.exe shell settings put global heads_up_notifications_enabled 0
    adb.exe shell settings put global disable_window_blurs 1
    ```
+   adb.exe shell settings put global heads_up_notifications_enabled 1
+   adb.exe shell settings put global disable_window_blurs 1
 
 ---
 
@@ -78,3 +82,4 @@ This repository contains custom modifications to **SuperShade** tailored for a *
 > 4. *In `SuperShadeAccessibilityService.kt`, set top-bezel capture `extra = 36dp`, `dragThreshold = 6dp`, and allow diagonal pull-downs (`deltaY > dragThreshold`).*
 > 5. *In `FluidSwipeToDismiss.kt`, `NotificationCard.kt`, `NotificationRepository.kt`, and `NotificationFeed.kt`, lock horizontal swipes with `detectHorizontalDragGestures` + `change.consume()`, enable swiping on ongoing/non-clearable alerts, and persist dismissed ongoing keys until refresh.*
 > 6. *In `HeadsUpOverlay.kt` and `ShadeRoot.kt`, strip `FLAG_BLUR_BEHIND`, remove duplicate bottom-handle `.draggable`, and place `.pointerInput` above `.graphicsLayer { translationY = dragOffset.value }` tracking `dy` directly from `down.position.y` for jitter-free slow closing."*
+
