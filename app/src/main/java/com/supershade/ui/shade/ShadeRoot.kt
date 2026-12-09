@@ -1233,7 +1233,7 @@ fun ShadeRoot(
                                         onDismiss()
                                     }
                                 }
-                                .padding(vertical = 10.dp)
+                                .padding(vertical = 10.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             Box(
