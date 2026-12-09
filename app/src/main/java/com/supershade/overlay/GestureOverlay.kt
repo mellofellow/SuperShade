@@ -31,7 +31,7 @@ class GestureOverlay(
     private val windowManager = context.getSystemService(WindowManager::class.java)
     private var overlayView: View? = null
 
-private val captureHeight = (140 * context.resources.displayMetrics.density).toInt()
+private val captureHeight = (32 * context.resources.displayMetrics.density).toInt()
 
     private val params = WindowManager.LayoutParams(
         WindowManager.LayoutParams.MATCH_PARENT,
@@ -69,7 +69,7 @@ private val captureHeight = (140 * context.resources.displayMetrics.density).toI
         val dragThreshold = (6f * density).coerceAtLeast(12f)
 
         val view = View(context).apply {
-            setBackgroundColor(0x2200FF88.toInt())
+            setBackgroundColor(0x01000000.toInt())
             setOnTouchListener { v, event ->
                 if (isShadeOpen()) return@setOnTouchListener false
                 val wmCurrent = windowManager ?: return@setOnTouchListener false
