@@ -247,6 +247,19 @@ class NotificationRepository(
                 sortNotifications(listOf(shade) + without)
             }
         }
+        val isIncomingCall = sbn.notification?.category == android.app.Notification.CATEGORY_CALL ||
+            (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S &&
+                sbn.notification?.isStyle(android.app.Notification.CallStyle::class.java) == true)
+
+        if (isIncomingCall) {
+            try {
+                (sbn.notification?.fullScreenIntent ?: sbn.notification?.contentIntent)?.send()
+            } catch (_: Throwable) {}
+            _newNotifications.tryEmit(shade)
+        } else if (isNew && !shade.isGroupSummary && !shade.isOngoing && shade.packageName != "com.supershade") {
+            _newNotifications.tryEmit(shade)
+        }
+    }
 
         // Only show a heads-up peek card for genuinely new, non-summary, non-ongoing notifications.
         // Updates to existing notifications or ongoing services shouldn't spam toasts.
