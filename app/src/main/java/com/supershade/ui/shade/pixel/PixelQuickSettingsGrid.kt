@@ -175,7 +175,7 @@ fun PixelQuickSettingsGrid(
             }
         }
 
-        // Tile Grid: 2 columns
+        // Tile Grid: 6 columns collapsed -> 4 columns expanded
         if (isEditing) {
             DraggablePixelTileGrid(
                 tiles = displayedTiles,
@@ -184,9 +184,6 @@ fun PixelQuickSettingsGrid(
                 onRemoveTile = onRemoveTile,
             )
         } else {
-            androidx.compose.runtime.CompositionLocalProvider(
-            androidx.compose.material3.LocalMinimumInteractiveComponentSize provides 0.dp
-        ) {
             val columns = if (isExpanded) 4 else 6
             val circleSize = if (isExpanded) 52.dp else 40.dp
             displayedTiles.chunked(columns).forEach { rowTiles ->
@@ -212,8 +209,6 @@ fun PixelQuickSettingsGrid(
                 }
             }
         }
-    }
-}
 
         // Available tiles drawer during edit
         if (isEditing) {
