@@ -398,8 +398,8 @@ fun ShadeRoot(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .offset { IntOffset(0, dragOffset.value.roundToInt()) }
                             .graphicsLayer {
+                                translationY = dragOffset.value
                                 scaleX = panelScale
                                 scaleY = panelScale
                                 transformOrigin = TransformOrigin(0.5f, 0f)
@@ -1234,46 +1234,6 @@ fun ShadeRoot(
                                     }
                                 }
                                 .padding(vertical = 10.dp)
-                                .draggable(
-                                    orientation = Orientation.Vertical,
-                                    enabled = isSettled && !isEditingTiles,
-                                    state = rememberDraggableState { delta ->
-                                        coroutineScope.launch {
-                                            val next = (dragOffset.value + delta).coerceAtMost(0f)
-                                            if (next < -dismissThresholdPx && !hasHandleFiredHaptic) {
-                                                haptics.sheetDetent()
-                                                hasHandleFiredHaptic = true
-                                            } else if (next >= -dismissThresholdPx * 0.8f) {
-                                                hasHandleFiredHaptic = false
-                                            }
-                                            dragOffset.snapTo(next)
-                                        }
-                                    },
-                                    onDragStopped = { velocity ->
-                                        hasHandleFiredHaptic = false
-                                        coroutineScope.launch {
-                                            if (dragOffset.value < -dismissThresholdPx ||
-                                                (velocity < -velocityThresholdPxPerSec && dragOffset.value < -(16f * density.density))
-                                            ) {
-                                                haptics.sheetDetent()
-                                                dragOffset.animateTo(
-                                                    targetValue = -screenHeightPx,
-                                                    animationSpec = spring(dampingRatio = 0.88f, stiffness = 480f),
-                                                    initialVelocity = velocity.coerceIn(-5000f * density.density, -600f * density.density),
-                                                )
-                                                onDismiss()
-                                            } else {
-                                                dragOffset.animateTo(
-                                                    targetValue = 0f,
-                                                    animationSpec = spring(
-                                                        dampingRatio = 0.82f,
-                                                        stiffness = 460f,
-                                                    ),
-                                                )
-                                            }
-                                        }
-                                    },
-                                ),
                             contentAlignment = Alignment.Center,
                         ) {
                             Box(
