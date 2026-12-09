@@ -51,7 +51,7 @@ class FluidSwipeState internal constructor(
     val offsetPx: Float get() = offset.value
 
     /** Distance after which a release commits the dismissal. */
-    val thresholdPx: Float get() = widthPx * 0.16f
+    val thresholdPx: Float get() = widthPx * 0.12f
 
     /** 0..1 progress towards the commit threshold-ish range, used for background effects. */
     val progress: Float get() = (abs(offset.value) / (widthPx * 0.5f)).coerceIn(0f, 1f)
@@ -78,7 +78,7 @@ fun FluidSwipeToDismiss(
     val context = LocalContext.current
     val haptics: SuperHaptics = LocalSuperHaptics.current ?: remember(context) { SuperHaptics(context) }
     val density = LocalDensity.current
-    val flingVelocityPx = with(density) { 350.dp.toPx() }
+    val flingVelocityPx = with(density) { 220.dp.toPx() }
     val currentOnDismissed by rememberUpdatedState(onDismissed)
     val allowStart by rememberUpdatedState(enableStartToEnd)
     val allowEnd by rememberUpdatedState(enableEndToStart)
@@ -111,6 +111,7 @@ fun FluidSwipeToDismiss(
                 .draggable(
                     orientation = Orientation.Horizontal,
                     state = draggableState,
+                    startDragImmediately = abs(state.offset.value) > 2f,
                     onDragStopped = { velocity ->
                         val o = state.offset.value
                         val dir = sign(o)
