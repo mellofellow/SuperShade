@@ -398,13 +398,6 @@ fun ShadeRoot(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .graphicsLayer {
-                                translationY = dragOffset.value
-                                scaleX = panelScale
-                                scaleY = panelScale
-                                transformOrigin = TransformOrigin(0.5f, 0f)
-                            }
-                            .background(glassBackdrop)
                             .pointerInput(isQsExpanded, isEditingTiles, isTogether, state.activePanel, state.visibleNotifications.size) {
                                 if (isEditingTiles) return@pointerInput
                                 val px = this.density
@@ -473,14 +466,13 @@ fun ShadeRoot(
                                             val isDominantVertical = isTouchInHomeBarZone || kotlin.math.abs(dy) > kotlin.math.abs(dx) * slopeMin
                                             if (isDominantVertical && (dy < -4f || dy > 4f || dragOffset.value != 0f)) {
                                                 totalDy = dy
-                                                val currentVal = dragOffset.value
-                                                val nextVal = if (deltaY > 0f && currentVal >= 0f) {
-                                                    // Downward rubber-banding when pulled past resting position
-                                                    (currentVal + deltaY * 0.32f).coerceIn(0f, 64f * px)
+                                                
+                                                val nextVal = if (dy > 0f) {
+                                                    (dy * 0.32f).coerceIn(0f, 64f * px)
                                                 } else {
-                                                    // Live 1:1 tracking upward towards dismiss or returning down
-                                                    (currentVal + deltaY).coerceAtMost(64f * px)
+                                                    dy.coerceAtMost(64f * px)
                                                 }
+                                                
                                                 val threshold = if (isTouchInHomeBarZone) 36f * px else dismissThresholdPx
                                                 if (nextVal < -threshold && !hasFiredDismissThresholdHaptic) {
                                                     haptics.sheetDetent()
@@ -545,7 +537,14 @@ fun ShadeRoot(
                                         }
                                     }
                                 }
-                            },
+                            }
+                            .graphicsLayer {
+                                translationY = dragOffset.value
+                                scaleX = panelScale
+                                scaleY = panelScale
+                                transformOrigin = TransformOrigin(0.5f, 0f)
+                            }
+                            .background(glassBackdrop),
                     )
  {
                         if (backdropTheme == BackdropTheme.LIQUID_GLASS) {
