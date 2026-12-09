@@ -70,8 +70,6 @@ private val captureHeight = (140 * context.resources.displayMetrics.density).toI
 
         val view = View(context).apply {
             setBackgroundColor(0x2200FF88.toInt())
-
-        val view = View(context).apply {
             setOnTouchListener { v, event ->
                 if (isShadeOpen()) return@setOnTouchListener false
                 val wmCurrent = windowManager ?: return@setOnTouchListener false
