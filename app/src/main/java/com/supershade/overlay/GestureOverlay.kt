@@ -31,7 +31,7 @@ class GestureOverlay(
     private val windowManager = context.getSystemService(WindowManager::class.java)
     private var overlayView: View? = null
 
-private val captureHeight = (32 * context.resources.displayMetrics.density).toInt()
+private val captureHeight = (10 * context.resources.displayMetrics.density).toInt()
 
     private val params = WindowManager.LayoutParams(
         WindowManager.LayoutParams.MATCH_PARENT,
