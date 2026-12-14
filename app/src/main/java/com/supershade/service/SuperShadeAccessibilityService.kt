@@ -125,7 +125,7 @@ class SuperShadeAccessibilityService : AccessibilityService() {
         windowManager = wm
 
         val statusBarHeightPx = run {
-            val extra = (36 * resources.displayMetrics.density).toInt()
+            val extra = (8 * resources.displayMetrics.density).toInt()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 try {
                     val insets = wm.currentWindowMetrics.windowInsets.getInsetsIgnoringVisibility(
