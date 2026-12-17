@@ -730,7 +730,7 @@ fun NotificationFeed(
 
         LazyColumn(
             modifier = modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = if (compact) 4.dp else 6.dp, bottom = 68.dp),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = if (compact) 4.dp else 6.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 8.dp),
         ) {
             item(key = "feed_header_row") {
@@ -865,7 +865,7 @@ fun NotificationFeed(
                 }
             }
             item {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(1.dp))
             }
         }
     }
@@ -1062,7 +1062,7 @@ fun TogetherNotificationFeed(
                 }
             }
 
-            Spacer(modifier = Modifier.height(72.dp))
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
