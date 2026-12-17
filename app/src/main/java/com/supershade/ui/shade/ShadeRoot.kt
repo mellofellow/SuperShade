@@ -63,7 +63,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -397,7 +399,9 @@ fun ShadeRoot(
                                      state.splitGestureMode == SplitGestureMode.ALWAYS_QUICK_SETTINGS
                     Box(
                         modifier = Modifier
-                            .fillMaxSize()
+                            .fillMaxWidth()
+                            .wrapContentHeight(align = Alignment.Top)
+                            .heightIn(max = screenHeightDp)
                             .pointerInput(isQsExpanded, isEditingTiles, isTogether, state.activePanel, state.visibleNotifications.size) {
                                 if (isEditingTiles) return@pointerInput
                                 val px = this.density
@@ -568,7 +572,9 @@ fun ShadeRoot(
                         }
                         Column(
                             modifier = Modifier
-                                .fillMaxSize()
+                                .fillMaxWidth()
+                                .wrapContentHeight(align = Alignment.Top)
+                                .heightIn(max = screenHeightDp)
                                 .displayCutoutPadding()
                                 .statusBarsPadding()
                                 .navigationBarsPadding(),
@@ -638,7 +644,7 @@ fun ShadeRoot(
                             // ── TOGETHER MODE: QS tiles on top, notifications below, one scrollable feed ──
                             Column(
                                 modifier = Modifier
-                                    .weight(1f)
+                                    .weight(1f, fill = false)
                                     .fillMaxWidth()
                                     .nestedScroll(nestedScrollConnection)
                                     .verticalScroll(rememberScrollState(), enabled = !isEditingTiles),
