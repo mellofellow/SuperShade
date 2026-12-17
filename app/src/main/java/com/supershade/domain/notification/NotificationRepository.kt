@@ -225,7 +225,7 @@ class NotificationRepository(
         }
 
         val category = categoryEngine.categorize(sbn, currentClassificationMode, currentAppOverrides, adaptiveLoop)
-        val rawshade = sbn.toShadeNotification(category)
+        val rawShade = sbn.toShadeNotification(category)
 
         if (rawShade.title.isBlank() && rawShade.text.isBlank()) return
         if (isSnoozed(rawShade.key)) return
@@ -234,7 +234,7 @@ class NotificationRepository(
         // Capture whether this key is genuinely new BEFORE updating the list.
         val existing = _notifications.value.find { it.key == rawShade.key }
         val isNew = existing == null
-        val shade = if (existing != null) {
+        val rawShade = if (existing != null) {
             rawShade.copy(
                 postTime = maxOf(rawShade.postTime, existing.postTime, System.currentTimeMillis())
             )
