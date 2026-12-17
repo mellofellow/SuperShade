@@ -225,7 +225,7 @@ class NotificationRepository(
         }
 
         val category = categoryEngine.categorize(sbn, currentClassificationMode, currentAppOverrides, adaptiveLoop)
-        val shade = sbn.toShadeNotification(category)
+        val rawshade = sbn.toShadeNotification(category)
 
         if (rawShade.title.isBlank() && rawShade.text.isBlank()) return
         if (isSnoozed(rawShade.key)) return
