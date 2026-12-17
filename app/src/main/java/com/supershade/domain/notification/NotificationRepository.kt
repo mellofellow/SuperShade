@@ -219,7 +219,7 @@ class NotificationRepository(
         // they are routed to the media card.
         if (isMediaOnlyNotification(sbn)) {
             val category = categoryEngine.categorize(sbn, currentClassificationMode, currentAppOverrides, adaptiveLoop)
-            val shade = sbn.toShadeNotification(category)
+            val rawShade = sbn.toShadeNotification(category)
             _voiceRecorderNotification.value = shade
             return
         }
@@ -227,11 +227,20 @@ class NotificationRepository(
         val category = categoryEngine.categorize(sbn, currentClassificationMode, currentAppOverrides, adaptiveLoop)
         val shade = sbn.toShadeNotification(category)
 
-        if (shade.title.isBlank() && shade.text.isBlank()) return
-        if (isSnoozed(shade.key)) return
-        if (shade.key in dismissedOngoingKeys) return
+        if (rawShade.title.isBlank() && rawShade.text.isBlank()) return
+        if (isSnoozed(rawShade.key)) return
+        if (rawShade.key in dismissedOngoingKeys) return
+        
         // Capture whether this key is genuinely new BEFORE updating the list.
-        val isNew = _notifications.value.none { it.key == shade.key }
+        val existing = _notifications.value.find { it.key == rawShade.key }
+        val isNew = existing == null
+        val shade = if (existing != null) {
+            rawShade.copy(
+                postTime = maxOf(rawShade.postTime, existing.postTime, System.currentTimeMillis())
+            )
+        } else {
+            rawShade
+        }
 
         _notifications.update { current ->
             val without = current.filter { it.key != shade.key }
