@@ -260,6 +260,9 @@ data class NotificationFeedSection(
     val groups: List<NotificationGroup>,
 )
 
+private fun NotificationGroup.latestTimestamp(): Long =
+    notifications.maxOfOrNull { it.postTime } ?: preview.postTime
+
 fun List<NotificationGroup>.toSections(
     pinnedKeys: Set<String>,
     theme: ShadeTheme,
@@ -267,43 +270,36 @@ fun List<NotificationGroup>.toSections(
     if (isEmpty()) return emptyList()
 
     val pinned = mutableListOf<NotificationGroup>()
-    val conversations = mutableListOf<NotificationGroup>()
-    val alerts = mutableListOf<NotificationGroup>()
-    val silent = mutableListOf<NotificationGroup>()
+    val unpinned = mutableListOf<NotificationGroup>()
 
     forEach { group ->
         val isPinned = group.notifications.any { it.key in pinnedKeys }
         if (isPinned) {
             pinned.add(group)
         } else {
-            val isConv = group.preview.isConversation ||
-                group.preview.category == ShadeCategory.Conversations ||
-                group.preview.category == ShadeCategory.Messages ||
-                group.notifications.any { it.isConversation }
-            val isSilent = group.preview.category == ShadeCategory.Silent ||
-                (!group.preview.isOngoing && group.notifications.all { it.category == ShadeCategory.Silent })
-
-            when {
-                isConv -> conversations.add(group)
-                isSilent -> silent.add(group)
-                else -> alerts.add(group)
-            }
+        unpinned.add(group)    
         }
     }
 
     val sections = mutableListOf<NotificationFeedSection>()
     if (pinned.isNotEmpty()) {
-        sections.add(NotificationFeedSection(FeedSectionType.PINNED, FeedSectionType.PINNED.getTitle(theme), pinned))
+        sections.add(
+            NotificationFeedSection(
+                FeedSectionType.PINNED,
+                FeedSectionType.PINNED.getTitle(theme),
+                pinned.sortedByDescending { it.latestTimestamp() },
+            )
+        )
     }
-    if (conversations.isNotEmpty()) {
-        sections.add(NotificationFeedSection(FeedSectionType.CONVERSATIONS, FeedSectionType.CONVERSATIONS.getTitle(theme), conversations))
-    }
-    if (alerts.isNotEmpty()) {
-        sections.add(NotificationFeedSection(FeedSectionType.ALERTS, FeedSectionType.ALERTS.getTitle(theme), alerts))
-    }
-    if (silent.isNotEmpty()) {
-        sections.add(NotificationFeedSection(FeedSectionType.SILENT, FeedSectionType.SILENT.getTitle(theme), silent))
-    }
+    if (unpinned.isNotEmpty()) {
+        sections.add(
+            NotificationFeedSection(
+                FeedSectionType.ALERTS,
+                FeedSectionType.ALERTS.getTitle(theme),
+                unpinned.sortedByDescending { it.latestTimestamp() },
+            )
+        )
+}
     return sections
 }
 
@@ -835,7 +831,7 @@ fun NotificationFeed(
                 }
                 items(
                     items = section.groups,
-                    key = { "${it.packageName}::${it.groupKey.orEmpty()}::${section.type.name}" },
+                    key = { "${it.packageName}::${it.groupKey.orEmpty()}" },
                 ) { group ->
                     if (group.isStacked) {
                         GroupedNotificationCard(
