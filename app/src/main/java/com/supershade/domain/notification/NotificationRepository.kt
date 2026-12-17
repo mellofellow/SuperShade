@@ -220,7 +220,7 @@ class NotificationRepository(
         if (isMediaOnlyNotification(sbn)) {
             val category = categoryEngine.categorize(sbn, currentClassificationMode, currentAppOverrides, adaptiveLoop)
             val rawShade = sbn.toShadeNotification(category)
-            _voiceRecorderNotification.value = shade
+            _voiceRecorderNotification.value = rawShade
             return
         }
 
