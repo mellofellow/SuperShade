@@ -230,11 +230,11 @@ class NotificationRepository(
         if (rawShade.title.isBlank() && rawShade.text.isBlank()) return
         if (isSnoozed(rawShade.key)) return
         if (rawShade.key in dismissedOngoingKeys) return
-        
+
         // Capture whether this key is genuinely new BEFORE updating the list.
         val existing = _notifications.value.find { it.key == rawShade.key }
         val isNew = existing == null
-        val rawShade = if (existing != null) {
+        val shade = if (existing != null) {
             rawShade.copy(
                 postTime = maxOf(rawShade.postTime, existing.postTime, System.currentTimeMillis())
             )
