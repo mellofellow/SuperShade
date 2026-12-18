@@ -180,6 +180,14 @@ class ShadeViewModel(
             .onEach { m -> _state.update { it.copy(darkThemeMode = m) } }
             .launchIn(viewModelScope)
 
+        settings.dayStartHour
+            .onEach { hour -> _state.update { it.copy(dayStartHour = hour) } }
+            .launchIn(viewModelScope)
+
+        settings.nightStartHour
+            .onEach { hour -> _state.update { it.copy(nightStartHour = hour) } }
+            .launchIn(viewModelScope)
+
         settings.accentColor
             .onEach { a -> _state.update { it.copy(accentColor = a) } }
             .launchIn(viewModelScope)
