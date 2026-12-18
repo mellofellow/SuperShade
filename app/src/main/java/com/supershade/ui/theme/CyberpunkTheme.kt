@@ -153,6 +153,7 @@ fun CyberpunkShadeTheme(
         DarkThemeMode.SYSTEM -> isSystemInDark
         DarkThemeMode.DARK, DarkThemeMode.AMOLED -> true
         DarkThemeMode.LIGHT -> false
+        DarkThemeMode.AUTO_DAY_NIGHT -> isNightHourNow()
     }
 
     val base = when {
