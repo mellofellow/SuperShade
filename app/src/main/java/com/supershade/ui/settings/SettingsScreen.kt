@@ -3565,7 +3565,6 @@ fun SettingsScreen(
         Spacer(Modifier.height(16.dp))
     }
 }
-}
 
 // ===========================================================================
 // HELPER COMPOSABLES
@@ -3800,6 +3799,7 @@ private fun ColorPaletteSwatch(
             color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
 @Composable
 private fun AutoThemeScheduleRow(
     dayStartHour: Int,
@@ -3884,5 +3884,4 @@ private fun AutoThemeScheduleRow(
             },
         )
     }
-}
 }
