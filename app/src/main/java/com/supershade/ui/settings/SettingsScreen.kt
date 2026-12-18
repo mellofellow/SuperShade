@@ -147,6 +147,8 @@ import com.supershade.settings.NotificationDensity
 import com.supershade.ui.theme.BackdropTheme
 import com.supershade.ui.theme.DarkThemeMode
 import com.supershade.ui.theme.ShadeTheme
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 
 private data class MiniToggleItem(
     val icon: ImageVector,
@@ -187,13 +189,6 @@ fun SettingsScreen(
     onAmbientMediaWidgetEnabledChange: (Boolean) -> Unit = {},
     appVersion: String,
     darkThemeMode: DarkThemeMode = DarkThemeMode.SYSTEM,
-    if (darkThemeMode == com.supershade.ui.theme.DarkThemeMode.AUTO_DAY_NIGHT) {
-    AutoThemeScheduleRow(
-        dayStartHour = dayStartHour,
-        nightStartHour = nightStartHour,
-        onSaveHours = onAutoHoursChange,
-    )
-    }
     onToggleShade: (Boolean) -> Unit,
     onBlockSystemShadeChange: (Boolean) -> Unit = {},
     onThemeChange: (ShadeTheme) -> Unit,
