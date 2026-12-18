@@ -94,6 +94,7 @@ fun SuperShadeAppTheme(
         DarkThemeMode.SYSTEM -> systemInDark
         DarkThemeMode.DARK, DarkThemeMode.AMOLED -> true
         DarkThemeMode.LIGHT -> false
+        DarkThemeMode.AUTO_DAY_NIGHT -> isNightHourNow()
     }
 
     val baseScheme = when {
