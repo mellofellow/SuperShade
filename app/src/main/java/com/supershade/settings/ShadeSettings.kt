@@ -297,6 +297,7 @@ class ShadeSettings(private val context: Context) {
             "dark" -> com.supershade.ui.theme.DarkThemeMode.DARK
             "light" -> com.supershade.ui.theme.DarkThemeMode.LIGHT
             "amoled" -> com.supershade.ui.theme.DarkThemeMode.AMOLED
+            "auto_day_night" -> com.supershade.ui.theme.DarkThemeMode.AUTO_DAY_NIGHT
             else -> com.supershade.ui.theme.DarkThemeMode.SYSTEM
         }
     }
