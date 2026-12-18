@@ -2263,21 +2263,51 @@ fun SettingsScreen(
                         DarkThemeMode.DARK to "Dark",
                         DarkThemeMode.LIGHT to "Light",
                         DarkThemeMode.AMOLED to "AMOLED",
+                        DarkThemeMode.AUTO_DAY_NIGHT to "Auto",
                     )
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        darkModes.forEachIndexed { index, (mode, label) ->
-                            SegmentedButton(
-                                selected = darkThemeMode == mode,
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        darkModes.forEach { (mode, label) ->
+                            val isSelected = darkThemeMode == mode
+                            Surface(
                                 onClick = { onDarkModeChange(mode) },
-                                shape = SegmentedButtonDefaults.itemShape(index, darkModes.size),
-                                icon = {},
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (isSelected) {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainerHigh
+                                },
+                                border = BorderStroke(
+                                    width = if (isSelected) 1.5.dp else 1.dp,
+                                    color = if (isSelected) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.30f)
+                                    },
+                                ),
                             ) {
                                 Text(
                                     text = label,
                                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+                                    color = if (isSelected) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                                 )
                             }
                         }
+                    }
+                    if (darkThemeMode == DarkThemeMode.AUTO_DAY_NIGHT) {
+                        AutoThemeScheduleRow(
+                            dayStartHour = dayStartHour,
+                            nightStartHour = nightStartHour,
+                            onSaveHours = onAutoHoursChange,
+                        )
                     }
                 }
 
