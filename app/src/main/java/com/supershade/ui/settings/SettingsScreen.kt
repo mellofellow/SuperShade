@@ -187,6 +187,13 @@ fun SettingsScreen(
     onAmbientMediaWidgetEnabledChange: (Boolean) -> Unit = {},
     appVersion: String,
     darkThemeMode: DarkThemeMode = DarkThemeMode.SYSTEM,
+    if (darkThemeMode == com.supershade.ui.theme.DarkThemeMode.AUTO_DAY_NIGHT) {
+    AutoThemeScheduleRow(
+        dayStartHour = dayStartHour,
+        nightStartHour = nightStartHour,
+        onSaveHours = onAutoHoursChange,
+    )
+    }
     onToggleShade: (Boolean) -> Unit,
     onBlockSystemShadeChange: (Boolean) -> Unit = {},
     onThemeChange: (ShadeTheme) -> Unit,
@@ -222,6 +229,9 @@ fun SettingsScreen(
     deviceControlMode: DeviceControlMode = DeviceControlMode.SHOW_WHEN_EXPANDED,
     onDeviceControlModeChange: (DeviceControlMode) -> Unit = {},
     modifier: Modifier = Modifier,
+    dayStartHour: Int = 6,
+    nightStartHour: Int = 20,
+    onAutoHoursChange: (Int, Int) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
     val haptics = com.supershade.haptics.LocalSuperHaptics.current
@@ -3765,4 +3775,89 @@ private fun ColorPaletteSwatch(
             color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+@Composable
+private fun AutoThemeScheduleRow(
+    dayStartHour: Int,
+    nightStartHour: Int,
+    onSaveHours: (Int, Int) -> Unit,
+) {
+    var showDialog by remember { mutableStateOf(false) }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { showDialog = true }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column {
+            Text(
+                text = "Auto schedule (24-hour)",
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                text = "Day starts ${"%02d:00".format(dayStartHour)} • Night starts ${"%02d:00".format(nightStartHour)}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        TextButton(onClick = { showDialog = true }) {
+            Text("Edit")
+        }
+    }
+
+    if (showDialog) {
+        var dayText by remember(dayStartHour) { mutableStateOf(dayStartHour.toString()) }
+        var nightText by remember(nightStartHour) { mutableStateOf(nightStartHour.toString()) }
+
+        AlertDialog(
+            onDismissRequest = { showDialog = false },
+            title = { Text("Day / Night Hours") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        value = dayText,
+                        onValueChange = { input ->
+                            if (input.length <= 2 && input.all { it.isDigit() }) {
+                                dayText = input
+                            }
+                        },
+                        label = { Text("Day start hour (0–23)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    )
+                    OutlinedTextField(
+                        value = nightText,
+                        onValueChange = { input ->
+                            if (input.length <= 2 && input.all { it.isDigit() }) {
+                                nightText = input
+                            }
+                        },
+                        label = { Text("Night start hour (0–23)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val day = dayText.toIntOrNull()?.coerceIn(0, 23) ?: dayStartHour
+                        val night = nightText.toIntOrNull()?.coerceIn(0, 23) ?: nightStartHour
+                        onSaveHours(day, night)
+                        showDialog = false
+                    }
+                ) {
+                    Text("Save")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDialog = false }) {
+                    Text("Cancel")
+                }
+            },
+        )
+    }
+}
 }
