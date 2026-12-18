@@ -68,6 +68,8 @@ class MainActivity : ComponentActivity() {
             val shizukuConnected by connector.isConnected.collectAsState()
             val theme by settings.theme.collectAsState(initial = ShadeTheme.OneUI)
             val darkThemeMode by settings.darkThemeMode.collectAsState(initial = com.supershade.ui.theme.DarkThemeMode.SYSTEM)
+            val dayStartHour by settings.dayStartHour.collectAsState(initial = 6)
+            val nightStartHour by settings.nightStartHour.collectAsState(initial = 20)
             val accentColor by settings.accentColor.collectAsState(initial = com.supershade.settings.AccentColor.GALAXY_BLUE)
             val monetAccentStrength by settings.monetAccentStrength.collectAsState(initial = 1.0f)
             val backdropTheme by settings.backdropTheme.collectAsState(initial = BackdropTheme.FROSTED_GLASS)
@@ -244,6 +246,15 @@ class MainActivity : ComponentActivity() {
                         onDarkModeChange = { newMode ->
                             superHaptics.sliderTick()
                             scope.launch { settings.setDarkThemeMode(newMode) }
+                        },
+                        dayStartHour = dayStartHour,
+                        nightStartHour = nightStartHour,
+                        onAutoHoursChange = { day, night ->
+                            superHaptics.sliderTick()
+                            scope.launch {
+                                settings.setDayStartHour(day)
+                                settings.setNightStartHour(night)
+                            }
                         },
                         onBackdropThemeChange = { newBackdrop ->
                             superHaptics.sliderTick()
