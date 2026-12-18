@@ -255,6 +255,8 @@ class ShadeSettings(private val context: Context) {
         private val CLASSIFICATION_MODE_KEY = stringPreferencesKey("classification_mode")
         private val SHOW_CATEGORY_BAR_KEY = booleanPreferencesKey("show_category_bar")
         private val APP_CATEGORY_OVERRIDES_KEY = stringPreferencesKey("app_category_overrides")
+        private val DAY_START_HOUR_KEY = intPreferencesKey("day_start_hour")
+        private val NIGHT_START_HOUR_KEY = intPreferencesKey("night_start_hour")
     }
 
     val backdropTheme: Flow<BackdropTheme> = context.dataStore.data.map { prefs ->
@@ -297,6 +299,14 @@ class ShadeSettings(private val context: Context) {
             "amoled" -> com.supershade.ui.theme.DarkThemeMode.AMOLED
             else -> com.supershade.ui.theme.DarkThemeMode.SYSTEM
         }
+    }
+
+    val dayStartHour: Flow<Int> = context.dataStore.data.map { prefs ->
+        (prefs[DAY_START_HOUR_KEY] ?: 6).coerceIn(0, 23)
+    }
+
+    val nightStartHour: Flow<Int> = context.dataStore.data.map { prefs ->
+        (prefs[NIGHT_START_HOUR_KEY] ?: 20).coerceIn(0, 23)
     }
 
     val accentColor: Flow<AccentColor> = context.dataStore.data.map { prefs ->
@@ -439,6 +449,20 @@ class ShadeSettings(private val context: Context) {
                 com.supershade.ui.theme.DarkThemeMode.SYSTEM -> "system"
                 com.supershade.ui.theme.DarkThemeMode.AUTO_DAY_NIGHT -> "auto_day_night"
             }
+        }
+    }
+
+    suspend fun setDayStartHour(hour: Int) {
+        val safe = hour.coerceIn(0, 23)
+        context.dataStore.edit { prefs ->
+            prefs[DAY_START_HOUR_KEY] = safe
+        }
+    }
+
+    suspend fun setNightStartHour(hour: Int) {
+        val safe = hour.coerceIn(0, 23)
+        context.dataStore.edit { prefs ->
+            prefs[NIGHT_START_HOUR_KEY] = safe
         }
     }
 
