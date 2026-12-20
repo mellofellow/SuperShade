@@ -64,6 +64,11 @@ class TileToggler(
                 id.contains("dnd") || id.contains("donotdisturb") -> {
                     if (governor.canRunPrivileged) {
                         governor.runShell("cmd", "notification", "set_dnd", if (newState) "on" else "off")
+                        if (!newState) {
+                            // Clear any active Zen/Mode/Bedtime overrides when user explicitly turns DND off
+                            governor.runShell("cmd", "notification", "set_zen_mode", "0")
+                            governor.runShell("settings", "put", "global", "zen_mode", "0")
+                        }
                     } else {
                         val filter = if (newState) android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY
                                      else android.app.NotificationManager.INTERRUPTION_FILTER_ALL
