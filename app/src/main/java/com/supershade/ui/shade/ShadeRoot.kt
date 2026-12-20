@@ -925,36 +925,49 @@ fun ShadeRoot(
 
                                 // In TOGETHER mode we use a non-lazy feed to stay inside the outer scroll
                                 AnimatedContent(
-                                    targetState = state.selectedCategory,
-                                    transitionSpec = {
-                                        (fadeIn(animationSpec = tween(180)) + slideInHorizontally(
-                                            animationSpec = spring(dampingRatio = 0.85f, stiffness = 450f),
-                                            initialOffsetX = { fullWidth -> if (targetState.ordinal > initialState.ordinal) fullWidth / 4 else -fullWidth / 4 }
-                                        )).togetherWith(
-                                            fadeOut(animationSpec = tween(140)) + slideOutHorizontally(
-                                                animationSpec = spring(dampingRatio = 0.85f, stiffness = 450f),
-                                                targetOffsetX = { fullWidth -> if (targetState.ordinal > initialState.ordinal) -fullWidth / 4 else fullWidth / 4 }
-                                            )
+                                            targetState = state.selectedCategory,
+                                            transitionSpec = {
+                                                (fadeIn(animationSpec = tween(180)) + slideInHorizontally(
+                                                    animationSpec = spring(dampingRatio = 0.85f, stiffness = 450f),
+                                                    initialOffsetX = { fullWidth -> if (targetState.ordinal > initialState.ordinal) fullWidth / 4 else -fullWidth / 4 }
+                                                )).togetherWith(
+                                                    fadeOut(animationSpec = tween(140)) + slideOutHorizontally(
+                                                        animationSpec = spring(dampingRatio = 0.85f, stiffness = 450f),
+                                                        targetOffsetX = { fullWidth -> if (targetState.ordinal > initialState.ordinal) -fullWidth / 4 else fullWidth / 4 }
+                                                    )
+                                                )
+                                            },
+                                            label = "separateCategoryTransition",
+                                            modifier = Modifier
+                                                .then(
+                                                    if (hasVisibleNotifications) Modifier.weight(1f)
+                                                    else Modifier.fillMaxWidth().wrapContentHeight()
+                                                )
+                                                .nestedScroll(nestedScrollConnection),
+                                            content = { _ ->
+                                                NotificationFeed(
+                                                    notifications = state.visibleNotifications,
+                                                    onDismiss = { viewModel.dismissNotification(it) },
+                                                    onClearAll = { viewModel.clearAllNotifications() },
+                                                    onNotificationClick = { notification ->
+                                                        viewModel.launchNotification(notification)
+                                                        onDismiss()
+                                                    },
+                                                    onSnooze = { key, delayMs -> viewModel.snoozeNotification(key, delayMs) },
+                                                    onHideChannel = { pkg, ch -> viewModel.hideNotificationChannel(pkg, ch) },
+                                                    onOpenHistory = { viewModel.openHistorySheet() },
+                                                    pinnedKeys = state.pinnedKeys,
+                                                    onTogglePin = { viewModel.togglePinNotification(it) },
+                                                    compact = state.isNotificationCompact,
+                                                    onReply = { note, _ -> viewModel.recordReply(note) },
+                                                    modifier = if (hasVisibleNotifications) {
+                                                        Modifier.fillMaxSize()
+                                                    } else {
+                                                        Modifier.fillMaxWidth().wrapContentHeight()
+                                                    },
+                                                )
+                                            },
                                         )
-                                    },
-                                    label = "togetherCategoryTransition",
-                                ) { _ ->
-                                    TogetherNotificationFeed(
-                                        notifications = state.visibleNotifications,
-                                        onDismiss = { viewModel.dismissNotification(it) },
-                                        onClearAll = { viewModel.clearAllNotifications() },
-                                        onNotificationClick = { notification ->
-                                            viewModel.launchNotification(notification)
-                                            onDismiss()
-                                        },
-                                        onSnooze = { key, delayMs -> viewModel.snoozeNotification(key, delayMs) },
-                                        onHideChannel = { pkg, ch -> viewModel.hideNotificationChannel(pkg, ch) },
-                                        onOpenHistory = { viewModel.openHistorySheet() },
-                                        pinnedKeys = state.pinnedKeys,
-                                        onTogglePin = { viewModel.togglePinNotification(it) },
-                                        compact = state.isNotificationCompact,
-                                        onReply = { note, _ -> viewModel.recordReply(note) },
-                                    )
                                 }
                             }
                         } else {
