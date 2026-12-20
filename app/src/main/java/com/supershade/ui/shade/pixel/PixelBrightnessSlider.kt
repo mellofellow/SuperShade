@@ -86,7 +86,7 @@ fun PixelBrightnessSlider(
     )
 
     val trackHeight by animateDpAsState(
-        targetValue = if (isDragging) 7.dp else 5.dp,
+        targetValue = if (isDragging) 45.dp else 25.dp,
         animationSpec = M3ExpressiveMotion.spatialFast(),
         label = "pixelSliderHeight",
     )
