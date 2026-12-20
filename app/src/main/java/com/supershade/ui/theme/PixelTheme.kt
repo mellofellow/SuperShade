@@ -8,6 +8,12 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -143,16 +149,33 @@ private val PixelShapes = Shapes(
 fun PixelShadeTheme(
     isAmoled: Boolean = false,
     darkThemeMode: DarkThemeMode = DarkThemeMode.SYSTEM,
+    dayStartHour: Int = 6,
+    nightStartHour: Int = 20,
     accentColor: com.supershade.settings.AccentColor = com.supershade.settings.AccentColor.GALAXY_BLUE,
     monetBlendStrength: Float = 1.0f,
     content: @Composable () -> Unit,
 ) {
     val isSystemInDark = isSystemInDarkTheme()
+    var clockTick by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(darkThemeMode, dayStartHour, nightStartHour) {
+        if (darkThemeMode == DarkThemeMode.AUTO_DAY_NIGHT) {
+            while (true) {
+                delay(60_000L)
+                clockTick++
+            }
+        }
+    }
+
     val isDark = when (darkThemeMode) {
         DarkThemeMode.SYSTEM -> isSystemInDark
         DarkThemeMode.DARK, DarkThemeMode.AMOLED -> true
         DarkThemeMode.LIGHT -> false
-        DarkThemeMode.AUTO_DAY_NIGHT -> isNightHourNow()
+        DarkThemeMode.AUTO_DAY_NIGHT -> {
+            @Suppress("UNUSED_EXPRESSION")
+            clockTick
+            isNightHourNow(dayStartHour, nightStartHour)
+        }
     }
 
     val base = when {
