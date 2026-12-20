@@ -156,8 +156,6 @@ fun ShadeRoot(
             PixelShadeTheme(
                 isAmoled = isAmoled,
                 darkThemeMode = state.darkThemeMode,
-                dayStartHour = state.dayStartHour,
-                nightStartHour = state.nightStartHour,
                 accentColor = state.accentColor,
                 monetBlendStrength = state.monetAccentStrength,
                 content = content,
@@ -167,8 +165,6 @@ fun ShadeRoot(
             PureMaterialShadeTheme(
                 isAmoled = isAmoled,
                 darkThemeMode = state.darkThemeMode,
-                dayStartHour = state.dayStartHour,
-                nightStartHour = state.nightStartHour,
                 accentColor = state.accentColor,
                 monetBlendStrength = state.monetAccentStrength,
                 content = content,
@@ -178,8 +174,6 @@ fun ShadeRoot(
             NothingShadeTheme(
                 isAmoled = isAmoled,
                 darkThemeMode = state.darkThemeMode,
-                dayStartHour = state.dayStartHour,
-                nightStartHour = state.nightStartHour,
                 accentColor = state.accentColor,
                 monetBlendStrength = state.monetAccentStrength,
                 content = content,
@@ -189,8 +183,6 @@ fun ShadeRoot(
             CyberpunkShadeTheme(
                 isAmoled = isAmoled,
                 darkThemeMode = state.darkThemeMode,
-                dayStartHour = state.dayStartHour,
-                nightStartHour = state.nightStartHour,
                 accentColor = state.accentColor,
                 monetBlendStrength = state.monetAccentStrength,
                 content = content,
@@ -200,8 +192,6 @@ fun ShadeRoot(
             OneUiShadeTheme(
                 isAmoled = isAmoled,
                 darkThemeMode = state.darkThemeMode,
-                dayStartHour = state.dayStartHour,
-                nightStartHour = state.nightStartHour,
                 accentColor = state.accentColor,
                 monetBlendStrength = state.monetAccentStrength,
                 content = content,
@@ -358,6 +348,17 @@ fun ShadeRoot(
     ) {
         themeWrapper {
             Box(modifier = Modifier.fillMaxSize()) {
+                val opacity = state.backdropOpacity.coerceIn(0.20f, 1.00f)
+                val baseScrimAlpha = when {
+                    opacity >= 0.99f -> 0.48f
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> (opacity * 0.22f).coerceIn(0.08f, 0.26f)
+                    else -> (opacity * 0.42f).coerceIn(0.14f, 0.48f)
+                }
+                val dragFraction = (kotlin.math.abs(dragOffset.value) / screenHeightPx).coerceIn(0f, 1f)
+                val fastFadeFraction = (dragFraction * 1.9f).coerceIn(0f, 1f)
+                val cosineFactor = kotlin.math.cos((Math.PI / 2.0) * Math.pow(fastFadeFraction.toDouble(), 0.85)).toFloat()
+                val liveScrimAlpha = (baseScrimAlpha * cosineFactor * cosineFactor).coerceIn(0f, 1f)
+                val panelScale = (1f - 0.075f * Math.pow(dragFraction.toDouble(), 1.25).toFloat()).coerceIn(0.92f, 1f)
                 val scrimBrush = remember(liveScrimAlpha, dragFraction) {
                     val topAlpha = (liveScrimAlpha * (1f - dragFraction * 0.45f)).coerceIn(0f, 1f)
                     val midAlpha = (liveScrimAlpha * (1f - dragFraction * 0.85f)).coerceIn(0f, 1f)
