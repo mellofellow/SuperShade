@@ -85,6 +85,8 @@ fun SuperShadeAppTheme(
     mode: DarkThemeMode = DarkThemeMode.SYSTEM,
     dynamicColor: Boolean = true,
     accentColor: com.supershade.settings.AccentColor = com.supershade.settings.AccentColor.GALAXY_BLUE,
+    dayStartHour: Int = 6,
+    nightStartHour: Int = 20,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
