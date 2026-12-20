@@ -1372,7 +1372,6 @@ fun ShadeRoot(
                     )
                 }
             }
-            }
 
             // In-shade Tile Detail Sheet (Flashlight multi-level control, Wi-Fi details, Bluetooth devices)
             AnimatedVisibility(
