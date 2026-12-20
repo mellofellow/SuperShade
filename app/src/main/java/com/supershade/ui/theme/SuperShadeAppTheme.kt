@@ -91,12 +91,26 @@ fun SuperShadeAppTheme(
 ) {
     val context = LocalContext.current
     val systemInDark = isSystemInDarkTheme()
+    var clockTick by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+
+    androidx.compose.runtime.LaunchedEffect(mode, dayStartHour, nightStartHour) {
+        if (mode == DarkThemeMode.AUTO_DAY_NIGHT) {
+            while (true) {
+                kotlinx.coroutines.delay(60_000L)
+                clockTick++
+            }
+        }
+    }
 
     val isDark = when (mode) {
         DarkThemeMode.SYSTEM -> systemInDark
         DarkThemeMode.DARK, DarkThemeMode.AMOLED -> true
         DarkThemeMode.LIGHT -> false
-        DarkThemeMode.AUTO_DAY_NIGHT -> isNightHourNow()
+        DarkThemeMode.AUTO_DAY_NIGHT -> {
+            @Suppress("UNUSED_EXPRESSION")
+            clockTick
+            isNightHourNow(dayStartHour, nightStartHour)
+        }
     }
 
     val baseScheme = when {
@@ -123,3 +137,17 @@ fun SuperShadeAppTheme(
         content = content,
     )
 }
+
+fun isNightHourNow(dayStartHour: Int, nightStartHour: Int): Boolean {
+    val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+    val day = dayStartHour.coerceIn(0, 23)
+    val night = nightStartHour.coerceIn(0, 23)
+    return if (day == night) {
+        false
+    } else if (night > day) {
+        hour >= night || hour < day
+    } else {
+        hour in night until day
+    }
+}
+
