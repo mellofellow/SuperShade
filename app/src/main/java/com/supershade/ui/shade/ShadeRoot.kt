@@ -639,7 +639,7 @@ fun ShadeRoot(
                                         }
                                     }
                                 }
-                            }
+                            }   
                             .graphicsLayer {
                                 translationY = dragOffset.value
                                 scaleX = panelScale
@@ -667,7 +667,7 @@ fun ShadeRoot(
                                         )
                                     ),
                             )
-                        }
+                        }            
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
