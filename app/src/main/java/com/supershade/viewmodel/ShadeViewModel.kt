@@ -592,10 +592,18 @@ class ShadeViewModel(
     fun toggleDndInDetail() {
         val currentDetail = _state.value.activeTileDetail ?: return
         val newActive = !currentDetail.isActive
-        val dndTile = _state.value.tiles.firstOrNull { it.id.lowercase().contains("dnd") }
-        if (dndTile != null) {
-            toggleTile(dndTile)
+        val nm = context.getSystemService(android.app.NotificationManager::class.java)
+
+        if (!newActive && nm?.isNotificationPolicyAccessGranted == true) {
+            // Explicitly override active Bedtime/Sleep/Focus modes by restoring all interruptions
+            nm.setInterruptionFilter(android.app.NotificationManager.INTERRUPTION_FILTER_ALL)
+        } else {
+            val dndTile = _state.value.tiles.firstOrNull { it.id.lowercase().contains("dnd") }
+            if (dndTile != null) {
+                toggleTile(dndTile)
+            }
         }
+
         _state.update { current ->
             val detail = current.activeTileDetail ?: return@update current
             current.copy(
