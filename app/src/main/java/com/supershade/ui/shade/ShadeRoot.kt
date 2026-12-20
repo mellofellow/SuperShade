@@ -1074,7 +1074,7 @@ fun ShadeRoot(
                                         }
                                     }
                                 }
-                            } else {
+                            else {
                                 // QUICK SETTINGS PANEL (Full Control Center)
                                 Column(
                                     modifier = Modifier
