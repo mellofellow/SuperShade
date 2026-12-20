@@ -729,8 +729,25 @@ fun NotificationFeed(
             }
         }
         val groups = remember(filteredNotifications) { filteredNotifications.toGroups() }
-        val sections = remember(groups, pinnedKeys, shadeTheme) {
-            groups.toSections(pinnedKeys, shadeTheme)
+        val groupAnchors = remember { mutableMapOf<String, Long>() }
+        var anchorSnapshot by remember { mutableStateOf(emptyMap<String, Long>()) }
+        androidx.compose.runtime.LaunchedEffect(groups) {
+            val activeKeys = groups.map { "${it.packageName}::${it.groupKey.orEmpty()}" }.toSet()
+            groupAnchors.keys.retainAll(activeKeys)
+            var changed = false
+            groups.forEach { group ->
+                val key = "${group.packageName}::${group.groupKey.orEmpty()}"
+                if (key !in groupAnchors) {
+                    groupAnchors[key] = group.notifications.maxOfOrNull { it.postTime } ?: group.preview.postTime
+                    changed = true
+                }
+            }
+            if (changed || anchorSnapshot.keys != groupAnchors.keys) {
+                anchorSnapshot = groupAnchors.toMap()
+            }
+        }
+        val sections = remember(groups, pinnedKeys, shadeTheme, anchorSnapshot) {
+            groups.toSections(pinnedKeys, shadeTheme, anchorSnapshot)
         }
         val clearableFiltered = remember(filteredNotifications, pinnedKeys) {
             filteredNotifications.filter { it.key !in pinnedKeys }
@@ -930,8 +947,25 @@ fun TogetherNotificationFeed(
             }
         }
         val groups = remember(filteredNotifications) { filteredNotifications.toGroups() }
-        val sections = remember(groups, pinnedKeys, shadeTheme) {
-            groups.toSections(pinnedKeys, shadeTheme)
+        val groupAnchors = remember { mutableMapOf<String, Long>() }
+        var anchorSnapshot by remember { mutableStateOf(emptyMap<String, Long>()) }
+        androidx.compose.runtime.LaunchedEffect(groups) {
+            val activeKeys = groups.map { "${it.packageName}::${it.groupKey.orEmpty()}" }.toSet()
+            groupAnchors.keys.retainAll(activeKeys)
+            var changed = false
+            groups.forEach { group ->
+                val key = "${group.packageName}::${group.groupKey.orEmpty()}"
+                if (key !in groupAnchors) {
+                    groupAnchors[key] = group.notifications.maxOfOrNull { it.postTime } ?: group.preview.postTime
+                    changed = true
+                }
+            }
+            if (changed || anchorSnapshot.keys != groupAnchors.keys) {
+                anchorSnapshot = groupAnchors.toMap()
+            }
+        }
+        val sections = remember(groups, pinnedKeys, shadeTheme, anchorSnapshot) {
+            groups.toSections(pinnedKeys, shadeTheme, anchorSnapshot)
         }
         val clearableFiltered = remember(filteredNotifications, pinnedKeys) {
             filteredNotifications.filter { it.key !in pinnedKeys }
