@@ -956,7 +956,6 @@ fun ShadeRoot(
                                         onReply = { note, _ -> viewModel.recordReply(note) },
                                     )
                                 }
-                                }
                             }
                         } else {
 
