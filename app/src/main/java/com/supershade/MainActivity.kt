@@ -96,7 +96,12 @@ class MainActivity : ComponentActivity() {
             val showWhatsNew by updateRepo.showWhatsNew.collectAsState()
             val previousVersion by updateRepo.previousVersion.collectAsState()
 
-            SuperShadeAppTheme(mode = darkThemeMode, accentColor = accentColor) {
+            SuperShadeAppTheme(
+                mode = darkThemeMode,
+                accentColor = accentColor,
+                dayStartHour = dayStartHour,
+                nightStartHour = nightStartHour,
+            ) {
                 // Re-checked on every resume and reactively via Shizuku listener so user sees instant feedback
                 val shizukuPermGrantedFlow by connector.hasPermissionFlow.collectAsState()
                 var notifAccessGranted by remember { mutableStateOf(isNotificationAccessGranted()) }
