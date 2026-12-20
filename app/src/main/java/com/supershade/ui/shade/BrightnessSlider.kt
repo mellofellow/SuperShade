@@ -228,9 +228,9 @@ fun BrightnessSlider(
             else -> shapes.slider
         }
         val sliderHeight = when {
-            compact -> 48.dp
-            shadeTheme is ShadeTheme.OneUI -> 54.dp
-            else -> 50.dp
+            compact -> 5.dp
+            shadeTheme is ShadeTheme.OneUI -> 5.dp
+            else -> 5.dp
         }
 
         val trackScaleY by animateFloatAsState(
