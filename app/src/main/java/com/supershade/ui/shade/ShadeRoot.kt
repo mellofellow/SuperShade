@@ -353,13 +353,14 @@ fun ShadeRoot(
                 // In AOSP/OneUI, scrim smoothly fades out in real time as the shade is pulled up.
                 val opacity = state.backdropOpacity.coerceIn(0.20f, 1.00f)
                 val baseScrimAlpha = when {
-                    opacity >= 0.99f -> 0.70f
-                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> (opacity * 0.36f).coerceIn(0.12f, 0.45f)
-                    else -> (opacity * 0.65f).coerceIn(0.25f, 0.75f)
+                    opacity >= 0.99f -> 0.50f
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> (opacity * 0.24f).coerceIn(0.08f, 0.28f)
+                    else -> (opacity * 0.45f).coerceIn(0.15f, 0.50f)
                 }
                 val dragFraction = (kotlin.math.abs(dragOffset.value) / screenHeightPx).coerceIn(0f, 1f)
                 // One UI 9 cosine scrim attenuation curve: preserves visual focus before wallpaper reveal
-                val cosineFactor = kotlin.math.cos((Math.PI / 2.0) * Math.pow(dragFraction.toDouble(), 1.35)).toFloat()
+                val fastFraction = (dragFraction * 1.85f).coerceIn(0f, 1f)
+                val cosineFactor = kotlin.math.cos((Math.PI / 2.0) * Math.pow(fastFraction.toDouble(), 0.85)).toFloat()
                 val liveScrimAlpha = (baseScrimAlpha * cosineFactor * cosineFactor).coerceIn(0f, 1f)
                 val panelScale = (1f - 0.075f * Math.pow(dragFraction.toDouble(), 1.25).toFloat()).coerceIn(0.92f, 1f)
 
