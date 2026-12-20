@@ -126,6 +126,8 @@ import com.supershade.viewmodel.ShadeViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.layout.onSizeChanged
 
 @Composable
 fun ShadeRoot(
@@ -357,6 +359,76 @@ fun ShadeRoot(
         LocalBackdropTheme provides backdropTheme,
     ) {
         themeWrapper {
+            val visibleCount = state.visibleNotifications.size
+    var panelHeightPx by remember { mutableIntStateOf(0) }
+    var maxPanelHeightPx by remember { mutableIntStateOf(0) }
+    var isRetractingFromDismiss by remember { mutableStateOf(false) }
+    var retractBaselineCount by remember { mutableIntStateOf(0) }
+    var retractBaselineHeightPx by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(state.isOpen) {
+        if (!state.isOpen) {
+            isRetractingFromDismiss = false
+            retractBaselineCount = 0
+            retractBaselineHeightPx = 0
+            maxPanelHeightPx = 0
+        }
+    }
+
+    LaunchedEffect(state.isOpen, visibleCount, panelHeightPx, dragOffset.value) {
+        if (!state.isOpen || panelHeightPx <= 0) return@LaunchedEffect
+
+        if (panelHeightPx > maxPanelHeightPx) {
+            maxPanelHeightPx = panelHeightPx
+        }
+
+        val isManualDragging = kotlin.math.abs(dragOffset.value) > 4f
+        val isPullingUpFromFull = !isManualDragging &&
+            maxPanelHeightPx > 0 &&
+            panelHeightPx < (maxPanelHeightPx - 24)
+
+        if (isPullingUpFromFull && !isRetractingFromDismiss) {
+            isRetractingFromDismiss = true
+            retractBaselineCount = visibleCount.coerceAtLeast(1)
+            retractBaselineHeightPx = panelHeightPx
+        } else if (!isPullingUpFromFull && visibleCount >= retractBaselineCount && retractBaselineCount > 0) {
+            // Re-calibrated if new notifications arrive and shade settles back down
+            isRetractingFromDismiss = false
+            retractBaselineCount = 0
+            retractBaselineHeightPx = 0
+        }
+    }
+
+    val targetDismissStepFactor = remember(
+        state.isOpen,
+        visibleCount,
+        panelHeightPx,
+        isRetractingFromDismiss,
+        retractBaselineCount,
+        retractBaselineHeightPx,
+    ) {
+        when {
+            !state.isOpen -> 0f
+            !isRetractingFromDismiss -> 1f
+            visibleCount <= 0 -> 0f
+            else -> {
+                val countRatio = (visibleCount.toFloat() / retractBaselineCount.coerceAtLeast(1)).coerceIn(0f, 1f)
+                val heightRatio = if (retractBaselineHeightPx > 0 && panelHeightPx > 0) {
+                    (panelHeightPx.toFloat() / retractBaselineHeightPx.toFloat()).coerceIn(0f, 1f)
+                } else {
+                    1f
+                }
+                // Group dismissal calibrates via height; subsequent item dismissals step count down
+                minOf(countRatio, heightRatio).coerceIn(0f, 1f)
+            }
+        }
+    }
+
+    val dismissStepFactor by animateFloatAsState(
+        targetValue = targetDismissStepFactor,
+        animationSpec = tween(durationMillis = 260), // allows natural linger as cards leave
+        label = "dismissStepFactor",
+    )
             Box(modifier = Modifier.fillMaxSize()) {
                 val opacity = state.backdropOpacity.coerceIn(0.20f, 1.00f)
                 val baseScrimAlpha = when {
@@ -375,19 +447,19 @@ fun ShadeRoot(
                 val effectiveFraction = maxOf(dragFraction, dismissExitProgress)
                 val fastFadeFraction = (effectiveFraction * 2.8f).coerceIn(0f, 1f)
                 val cosineFactor = kotlin.math.cos((Math.PI / 2.0) * Math.pow(fastFadeFraction.toDouble(), 0.65)).toFloat()
-                val liveScrimAlpha = (baseScrimAlpha * cosineFactor * cosineFactor).coerceIn(0f, 1f)
+                val liveScrimAlpha = (baseScrimAlpha * cosineFactor * cosineFactor * dismissStepFactor).coerceIn(0f, 1f)
                 val panelScale = (1f - 0.075f * Math.pow(dragFraction.toDouble(), 1.25).toFloat()).coerceIn(0.92f, 1f)
-                val scrimBrush = remember(liveScrimAlpha, dragFraction) {
+                val scrimBrush = remember(liveScrimAlpha, dragFraction, dismissStepFactor) {
+                    val stepBoost = 1f + (1f - dismissStepFactor) * 0.6f
                     val topAlpha = (liveScrimAlpha * (1f - dragFraction * 0.45f)).coerceIn(0f, 1f)
-                    val midAlpha = (liveScrimAlpha * (1f - dragFraction * 0.85f)).coerceIn(0f, 1f)
-                    val bottomAlpha = (liveScrimAlpha * (1f - dragFraction * 1.35f)).coerceIn(0f, 1f)
+                    val midAlpha = (liveScrimAlpha * (1f - dragFraction * 0.85f * stepBoost)).coerceIn(0f, 1f)
+                    val bottomAlpha = (liveScrimAlpha * (1f - dragFraction * 1.35f * stepBoost)).coerceIn(0f, 1f)
                     Brush.verticalGradient(
                         0.0f to Color.Black.copy(alpha = topAlpha),
                         0.55f to Color.Black.copy(alpha = midAlpha),
                         1.0f to Color.Black.copy(alpha = bottomAlpha),
                     )
                 }
-
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -427,6 +499,7 @@ fun ShadeRoot(
                             .fillMaxWidth()
                             .wrapContentHeight(align = Alignment.Top)
                             .heightIn(max = screenHeightDp)
+                            .onSizeChanged { panelHeightPx = it.height }
                             .pointerInput(isQsExpanded, isEditingTiles, isTogether, state.activePanel, state.visibleNotifications.size) {
                                 if (isEditingTiles) return@pointerInput
                                 val px = this.density
