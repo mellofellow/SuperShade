@@ -156,6 +156,8 @@ fun ShadeRoot(
             PixelShadeTheme(
                 isAmoled = isAmoled,
                 darkThemeMode = state.darkThemeMode,
+                dayStartHour = state.dayStartHour,
+                nightStartHour = state.nightStartHour,
                 accentColor = state.accentColor,
                 monetBlendStrength = state.monetAccentStrength,
                 content = content,
@@ -165,6 +167,8 @@ fun ShadeRoot(
             PureMaterialShadeTheme(
                 isAmoled = isAmoled,
                 darkThemeMode = state.darkThemeMode,
+                dayStartHour = state.dayStartHour,
+                nightStartHour = state.nightStartHour,
                 accentColor = state.accentColor,
                 monetBlendStrength = state.monetAccentStrength,
                 content = content,
@@ -174,6 +178,8 @@ fun ShadeRoot(
             NothingShadeTheme(
                 isAmoled = isAmoled,
                 darkThemeMode = state.darkThemeMode,
+                dayStartHour = state.dayStartHour,
+                nightStartHour = state.nightStartHour,
                 accentColor = state.accentColor,
                 monetBlendStrength = state.monetAccentStrength,
                 content = content,
@@ -183,6 +189,8 @@ fun ShadeRoot(
             CyberpunkShadeTheme(
                 isAmoled = isAmoled,
                 darkThemeMode = state.darkThemeMode,
+                dayStartHour = state.dayStartHour,
+                nightStartHour = state.nightStartHour,
                 accentColor = state.accentColor,
                 monetBlendStrength = state.monetAccentStrength,
                 content = content,
@@ -192,13 +200,14 @@ fun ShadeRoot(
             OneUiShadeTheme(
                 isAmoled = isAmoled,
                 darkThemeMode = state.darkThemeMode,
+                dayStartHour = state.dayStartHour,
+                nightStartHour = state.nightStartHour,
                 accentColor = state.accentColor,
                 monetBlendStrength = state.monetAccentStrength,
                 content = content,
             )
         }
     }
-
     val coroutineScope = rememberCoroutineScope()
     val dragOffset = remember { Animatable(0f) }
     val horizontalPanOffset = remember { Animatable(0f) }
