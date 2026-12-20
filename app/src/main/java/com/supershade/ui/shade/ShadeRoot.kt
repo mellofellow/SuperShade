@@ -980,85 +980,97 @@ fun ShadeRoot(
                                     }
                             ) {
                                 if (page == 0) {
-                                    Column(modifier = Modifier.fillMaxSize()) {
+                                    val hasVisibleNotifications = state.visibleNotifications.isNotEmpty()
+                                    Column(
+                                        modifier = Modifier.fillMaxSize(),
+                                        verticalArrangement = Arrangement.Top,
+                                    ) {
                                         // Media playback card (if active)
-                                    state.media?.let { media ->
-                                        if (state.theme == ShadeTheme.Pixel) {
-                                            PixelMediaCard(
-                                                media = media,
-                                                onPlayPause = { viewModel.mediaPlayPause() },
-                                                onSkipNext = { viewModel.mediaSkipNext() },
-                                                onSkipPrevious = { viewModel.mediaSkipPrevious() },
-                                                onSeek = { viewModel.mediaSeek(it) },
-                                                mediaCollapsed = mediaCollapsed,
-                                                onToggleCollapse = { mediaCollapsed = !mediaCollapsed },
-                                            )
-                                        } else {
-                                            MediaCard(
-                                                media = media,
-                                                onPlayPause = { viewModel.mediaPlayPause() },
-                                                onSkipNext = { viewModel.mediaSkipNext() },
-                                                onSkipPrevious = { viewModel.mediaSkipPrevious() },
-                                                onSeek = { viewModel.mediaSeek(it) },
-                                                mediaCollapsed = mediaCollapsed,
-                                                onToggleCollapse = { mediaCollapsed = !mediaCollapsed },
-                                            )
-                                        }
-                                    }
-
-                                    // Notification category bar
-                                    val showCategoriesSplit = state.showCategoryBar &&
-                                        state.classificationMode != com.supershade.settings.ClassificationMode.UNIFIED &&
-                                        state.allNotifications.isNotEmpty()
-                                    if (showCategoriesSplit) {
-                                        val activeCategories = remember(state.classificationMode) {
-                                            com.supershade.settings.categoriesForMode(state.classificationMode)
-                                        }
-                                        CategoryBar(
-                                            categories = activeCategories,
-                                            selected = state.selectedCategory,
-                                            onSelect = { viewModel.selectCategory(it) },
-                                            counts = categoryCounts,
-                                            mode = state.classificationMode,
-                                        )
-                                    }
-
-                                    // Notification feed with full remaining space and responsive nested-scroll coordination
-                                    AnimatedContent(
-                                        targetState = state.selectedCategory,
-                                        transitionSpec = {
-                                            (fadeIn(animationSpec = tween(180)) + slideInHorizontally(
-                                                animationSpec = spring(dampingRatio = 0.85f, stiffness = 450f),
-                                                initialOffsetX = { fullWidth -> if (targetState.ordinal > initialState.ordinal) fullWidth / 4 else -fullWidth / 4 }
-                                            )).togetherWith(
-                                                fadeOut(animationSpec = tween(140)) + slideOutHorizontally(
-                                                    animationSpec = spring(dampingRatio = 0.85f, stiffness = 450f),
-                                                    targetOffsetX = { fullWidth -> if (targetState.ordinal > initialState.ordinal) -fullWidth / 4 else fullWidth / 4 }
+                                        state.media?.let { media ->
+                                            if (state.theme == ShadeTheme.Pixel) {
+                                                PixelMediaCard(
+                                                    media = media,
+                                                    onPlayPause = { viewModel.mediaPlayPause() },
+                                                    onSkipNext = { viewModel.mediaSkipNext() },
+                                                    onSkipPrevious = { viewModel.mediaSkipPrevious() },
+                                                    onSeek = { viewModel.mediaSeek(it) },
+                                                    mediaCollapsed = mediaCollapsed,
+                                                    onToggleCollapse = { mediaCollapsed = !mediaCollapsed },
                                                 )
+                                            } else {
+                                                MediaCard(
+                                                    media = media,
+                                                    onPlayPause = { viewModel.mediaPlayPause() },
+                                                    onSkipNext = { viewModel.mediaSkipNext() },
+                                                    onSkipPrevious = { viewModel.mediaSkipPrevious() },
+                                                    onSeek = { viewModel.mediaSeek(it) },
+                                                    mediaCollapsed = mediaCollapsed,
+                                                    onToggleCollapse = { mediaCollapsed = !mediaCollapsed },
+                                                )
+                                            }
+                                        }
+
+                                        // Notification category bar
+                                        val showCategoriesSplit = state.showCategoryBar &&
+                                            state.classificationMode != com.supershade.settings.ClassificationMode.UNIFIED &&
+                                            state.allNotifications.isNotEmpty()
+                                        if (showCategoriesSplit) {
+                                            val activeCategories = remember(state.classificationMode) {
+                                                com.supershade.settings.categoriesForMode(state.classificationMode)
+                                            }
+                                            CategoryBar(
+                                                categories = activeCategories,
+                                                selected = state.selectedCategory,
+                                                onSelect = { viewModel.selectCategory(it) },
+                                                counts = categoryCounts,
+                                                mode = state.classificationMode,
                                             )
-                                        },
-                                        label = "separateCategoryTransition",
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .nestedScroll(nestedScrollConnection),
-                                    ) { _ ->
-                                        NotificationFeed(
-                                            notifications = state.visibleNotifications,
-                                            onDismiss = { viewModel.dismissNotification(it) },
-                                            onClearAll = { viewModel.clearAllNotifications() },
-                                            onNotificationClick = { notification ->
-                                                viewModel.launchNotification(notification)
-                                                onDismiss()
+                                        }
+
+                                        // Notification feed: fill remaining space when populated, hug content when empty
+                                        AnimatedContent(
+                                            targetState = state.selectedCategory,
+                                            transitionSpec = {
+                                                (fadeIn(animationSpec = tween(180)) + slideInHorizontally(
+                                                    animationSpec = spring(dampingRatio = 0.85f, stiffness = 450f),
+                                                    initialOffsetX = { fullWidth -> if (targetState.ordinal > initialState.ordinal) fullWidth / 4 else -fullWidth / 4 }
+                                                )).togetherWith(
+                                                    fadeOut(animationSpec = tween(140)) + slideOutHorizontally(
+                                                        animationSpec = spring(dampingRatio = 0.85f, stiffness = 450f),
+                                                        targetOffsetX = { fullWidth -> if (targetState.ordinal > initialState.ordinal) -fullWidth / 4 else fullWidth / 4 }
+                                                    )
+                                                )
                                             },
-                                            onSnooze = { key, delayMs -> viewModel.snoozeNotification(key, delayMs) },
-                                            onHideChannel = { pkg, ch -> viewModel.hideNotificationChannel(pkg, ch) },
-                                            onOpenHistory = { viewModel.openHistorySheet() },
-                                            pinnedKeys = state.pinnedKeys,
-                                            onTogglePin = { viewModel.togglePinNotification(it) },
-                                            compact = state.isNotificationCompact,
-                                            onReply = { note, _ -> viewModel.recordReply(note) },
-                                            modifier = Modifier.fillMaxSize(),
-                                        )
+                                            label = "separateCategoryTransition",
+                                            modifier = Modifier
+                                                .then(
+                                                    if (hasVisibleNotifications) Modifier.weight(1f)
+                                                    else Modifier.fillMaxWidth().wrapContentHeight()
+                                                )
+                                                .nestedScroll(nestedScrollConnection),
+                                        ) { _ ->
+                                            NotificationFeed(
+                                                notifications = state.visibleNotifications,
+                                                onDismiss = { viewModel.dismissNotification(it) },
+                                                onClearAll = { viewModel.clearAllNotifications() },
+                                                onNotificationClick = { notification ->
+                                                    viewModel.launchNotification(notification)
+                                                    onDismiss()
+                                                },
+                                                onSnooze = { key, delayMs -> viewModel.snoozeNotification(key, delayMs) },
+                                                onHideChannel = { pkg, ch -> viewModel.hideNotificationChannel(pkg, ch) },
+                                                onOpenHistory = { viewModel.openHistorySheet() },
+                                                pinnedKeys = state.pinnedKeys,
+                                                onTogglePin = { viewModel.togglePinNotification(it) },
+                                                compact = state.isNotificationCompact,
+                                                onReply = { note, _ -> viewModel.recordReply(note) },
+                                                modifier = if (hasVisibleNotifications) {
+                                                    Modifier.fillMaxSize()
+                                                } else {
+                                                    Modifier.fillMaxWidth().wrapContentHeight()
+                                                },
+                                            )
+                                        }
                                     }
                                 }
                             } else {
