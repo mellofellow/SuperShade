@@ -152,7 +152,6 @@ fun NotificationAccessCard(
 }
 
 @Composable
-@Composable
 fun EmptyNotificationsView(
     modifier: Modifier = Modifier,
     onOpenHistory: () -> Unit = {},
