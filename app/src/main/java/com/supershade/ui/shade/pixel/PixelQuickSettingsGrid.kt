@@ -185,7 +185,7 @@ fun PixelQuickSettingsGrid(
             )
         } else {
             val columns = if (isExpanded) 4 else 6
-            val circleSize = if (isExpanded) 52.dp else 40.dp
+            val circleSize = if (isExpanded) 52.dp else 44.dp
             displayedTiles.chunked(columns).forEach { rowTiles ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
