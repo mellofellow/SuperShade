@@ -204,7 +204,7 @@ class ShadeWindowManager(
         val viewToRemove = overlayView
         val ownerToStop = lifecycleOwner
         hideJob = scope.launch {
-            delay(140L)
+            delay(100L)
             if (viewToRemove != null) {
                 try {
                     windowManager.removeView(viewToRemove)
