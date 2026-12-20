@@ -365,8 +365,16 @@ fun ShadeRoot(
                     else -> (opacity * 0.42f).coerceIn(0.14f, 0.48f)
                 }
                 val dragFraction = (kotlin.math.abs(dragOffset.value) / screenHeightPx).coerceIn(0f, 1f)
-                val fastFadeFraction = (dragFraction * 1.9f).coerceIn(0f, 1f)
-                val cosineFactor = kotlin.math.cos((Math.PI / 2.0) * Math.pow(fastFadeFraction.toDouble(), 0.85)).toFloat()
+                //val fastFadeFraction = (dragFraction * 1.9f).coerceIn(0f, 1f)
+                val dismissExitProgress by animateFloatAsState(
+                    targetValue = if (state.isOpen) 0f else 1f,
+                    animationSpec = tween(durationMillis = 140), // faster than the 160-180ms panel exit
+                    label = "dismissExitProgress",
+                )
+                // Combine manual drag with dismiss transition so clearing/dismissing clears the scrim aggressively
+                val effectiveFraction = maxOf(dragFraction, dismissExitProgress)
+                val fastFadeFraction = (effectiveFraction * 2.8f).coerceIn(0f, 1f)
+                val cosineFactor = kotlin.math.cos((Math.PI / 2.0) * Math.pow(fastFadeFraction.toDouble(), 0.65)).toFloat()
                 val liveScrimAlpha = (baseScrimAlpha * cosineFactor * cosineFactor).coerceIn(0f, 1f)
                 val panelScale = (1f - 0.075f * Math.pow(dragFraction.toDouble(), 1.25).toFloat()).coerceIn(0.92f, 1f)
                 val scrimBrush = remember(liveScrimAlpha, dragFraction) {
