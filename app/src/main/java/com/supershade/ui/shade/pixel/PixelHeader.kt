@@ -97,8 +97,8 @@ fun PixelHeader(
     LaunchedEffect(Unit) {
         while (true) {
             val now = Date()
-            timeText = com.supershade.util.ClockFormat.hourMinute(now)
-            ampmText = com.supershade.util.ClockFormat.amPm(now)
+            //timeText = com.supershade.util.ClockFormat.hourMinute(now)
+            //ampmText = com.supershade.util.ClockFormat.amPm(now)
             dateText = SimpleDateFormat("EEE, MMM d", Locale.getDefault()).format(now)
             delay(1000L)
         }
@@ -115,44 +115,7 @@ fun PixelHeader(
         Column(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            // Display Clock
-            Row(
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                modifier = Modifier
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable {
-                        haptics.lightTap()
-                        try {
-                            val intent = Intent(AlarmClock.ACTION_SHOW_ALARMS).apply {
-                                flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                            }
-                            context.startActivity(intent)
-                        } catch (_: Exception) {}
-                    },
-            ) {
-                Text(
-                    text = timeText,
-                    style = MaterialTheme.typography.displayMedium.copy(
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 38.sp,
-                        letterSpacing = (-0.75).sp,
-                        lineHeight = 40.sp,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = ampmText.uppercase(Locale.getDefault()),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 11.sp,
-                        letterSpacing = 0.5.sp,
-                    ),
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 4.dp),
-                )
-            }
-
+            
             // Material 3 Expressive Chips Row: Date & Weather
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -236,7 +199,7 @@ fun PixelHeader(
                             modifier = Modifier.size(13.dp),
                         )
                         Text(
-                            text = "72°",
+                            text = "°C",
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 11.5.sp,
