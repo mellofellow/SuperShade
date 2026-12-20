@@ -69,6 +69,7 @@ import com.supershade.ui.theme.getCardBorder
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.filled.NotificationsOff
 
 @Composable
 fun NotificationAccessCard(
@@ -151,44 +152,47 @@ fun NotificationAccessCard(
 }
 
 @Composable
+@Composable
 fun EmptyNotificationsView(
     modifier: Modifier = Modifier,
     onOpenHistory: () -> Unit = {},
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val haptics = LocalSuperHaptics.current ?: remember(context) { com.supershade.haptics.SuperHaptics(context) }
+    val badgeTint = Color(0xFFE65100) // Swap to Color(0xFFD32F2F) for red
 
-    Column(
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 40.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .size(60.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f)),
-            contentAlignment = Alignment.Center,
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Icon(
-                imageVector = Icons.Default.NotificationsNone,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                modifier = Modifier.size(30.dp),
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(badgeTint.copy(alpha = 0.18f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Default.NotificationsOff,
+                    contentDescription = "No notifications",
+                    tint = badgeTint,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Text(
+                text = "No notifications",
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
-        Text(
-            text = "No notifications",
-            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
-        )
-        Text(
-            text = "You're all caught up",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
-        )
+
         Surface(
             onClick = {
                 haptics.sheetDetent()
@@ -197,12 +201,11 @@ fun EmptyNotificationsView(
             shape = RoundedCornerShape(50),
             color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.65f),
             border = getCardBorder(alpha = 0.25f),
-            modifier = Modifier.padding(top = 4.dp),
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 Icon(
                     imageVector = Icons.Default.History,
@@ -211,7 +214,7 @@ fun EmptyNotificationsView(
                     modifier = Modifier.size(14.dp),
                 )
                 Text(
-                    text = "Notification history",
+                    text = "History",
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -219,7 +222,6 @@ fun EmptyNotificationsView(
         }
     }
 }
-
 enum class FeedSectionType {
     PINNED,
     CONVERSATIONS,
