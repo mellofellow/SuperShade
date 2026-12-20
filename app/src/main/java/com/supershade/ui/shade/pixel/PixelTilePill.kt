@@ -240,6 +240,7 @@ fun PixelTilePill(
                     },
                 contentAlignment = Alignment.Center,
             ) {
+                val iconSize = if (circleSize < 48.dp) 24.dp else 22.dp
                 val resolvedIcon = tileIcon(tile.id, isActive, tile.subtitle)
                 if (resolvedIcon != Icons.Filled.Widgets) {
                     Icon(
@@ -247,7 +248,7 @@ fun PixelTilePill(
                         contentDescription = displayLabel,
                         tint = onPillColor,
                         modifier = Modifier
-                            .size(22.dp)
+                            .size(iconSize)
                             .graphicsLayer {
                                 rotationZ = iconRotation
                             },
@@ -258,7 +259,7 @@ fun PixelTilePill(
                         contentDescription = displayLabel,
                         colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(onPillColor),
                         modifier = Modifier
-                            .size(22.dp)
+                            .size(iconSize)
                             .graphicsLayer {
                                 rotationZ = iconRotation
                             },
@@ -269,7 +270,7 @@ fun PixelTilePill(
                         contentDescription = displayLabel,
                         tint = onPillColor,
                         modifier = Modifier
-                            .size(22.dp)
+                            .size(iconSize)
                             .graphicsLayer {
                                 rotationZ = iconRotation
                             },
