@@ -11,6 +11,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
+
 private val DarkColors = darkColorScheme(
     primary = Color(0xFF1C6FEE),
     onPrimary = Color.White,
@@ -91,12 +98,12 @@ fun SuperShadeAppTheme(
 ) {
     val context = LocalContext.current
     val systemInDark = isSystemInDarkTheme()
-    var clockTick by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    var clockTick by remember { mutableIntStateOf(0) }
 
-    androidx.compose.runtime.LaunchedEffect(mode, dayStartHour, nightStartHour) {
+    LaunchedEffect(mode, dayStartHour, nightStartHour) {
         if (mode == DarkThemeMode.AUTO_DAY_NIGHT) {
             while (true) {
-                kotlinx.coroutines.delay(60_000L)
+                delay(60_000L)
                 clockTick++
             }
         }
