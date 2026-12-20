@@ -11,6 +11,12 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -89,18 +95,34 @@ private val PureMaterialShapes = Shapes(
 fun PureMaterialShadeTheme(
     isAmoled: Boolean = false,
     darkThemeMode: DarkThemeMode = DarkThemeMode.SYSTEM,
+    dayStartHour: Int = 6,
+    nightStartHour: Int = 20,
     accentColor: com.supershade.settings.AccentColor = com.supershade.settings.AccentColor.MONET,
     monetBlendStrength: Float = 1.0f,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
     val systemInDark = isSystemInDarkTheme()
+    var clockTick by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(darkThemeMode, dayStartHour, nightStartHour) {
+        if (darkThemeMode == DarkThemeMode.AUTO_DAY_NIGHT) {
+            while (true) {
+                delay(60_000L)
+                clockTick++
+            }
+        }
+    }
 
     val isDark = when (darkThemeMode) {
         DarkThemeMode.SYSTEM -> systemInDark
         DarkThemeMode.DARK, DarkThemeMode.AMOLED -> true
         DarkThemeMode.LIGHT -> false
-        DarkThemeMode.AUTO_DAY_NIGHT -> isNightHourNow()
+        DarkThemeMode.AUTO_DAY_NIGHT -> {
+            @Suppress("UNUSED_EXPRESSION")
+            clockTick
+            isNightHourNow(dayStartHour, nightStartHour)
+        }
     }
 
     val baseScheme = when {
