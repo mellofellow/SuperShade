@@ -431,6 +431,10 @@ class TileToggler(
             }
             id.contains("dnd") || id.contains("donotdisturb") -> {
                 governor.runShell("cmd", "notification", "set_dnd", if (newState) "on" else "off")
+                if (!newState) {
+                    governor.runShell("cmd", "notification", "set_zen_mode", "0")
+                    governor.runShell("settings", "put", "global", "zen_mode", "0")
+                }
             }
             id.contains("battery") || id.contains("batterymode") -> {
                 governor.runShell("cmd", "power", "set-mode", if (newState) "1" else "0")
