@@ -260,12 +260,16 @@ data class NotificationFeedSection(
     val groups: List<NotificationGroup>,
 )
 
+private fun NotificationGroup.anchorKey(): String =
+    "$packageName::${groupKey.orEmpty()}"
+
 private fun NotificationGroup.latestTimestamp(): Long =
     notifications.maxOfOrNull { it.postTime } ?: preview.postTime
 
 fun List<NotificationGroup>.toSections(
     pinnedKeys: Set<String>,
     theme: ShadeTheme,
+    anchorTimestamps: Map<String, Long> = emptyMap(),
 ): List<NotificationFeedSection> {
     if (isEmpty()) return emptyList()
 
@@ -277,8 +281,12 @@ fun List<NotificationGroup>.toSections(
         if (isPinned) {
             pinned.add(group)
         } else {
-        unpinned.add(group)    
+            unpinned.add(group)
         }
+    }
+
+    val sortKey: (NotificationGroup) -> Long = { group ->
+        anchorTimestamps[group.anchorKey()] ?: group.latestTimestamp()
     }
 
     val sections = mutableListOf<NotificationFeedSection>()
@@ -287,7 +295,7 @@ fun List<NotificationGroup>.toSections(
             NotificationFeedSection(
                 FeedSectionType.PINNED,
                 FeedSectionType.PINNED.getTitle(theme),
-                pinned.sortedByDescending { it.latestTimestamp() },
+                pinned.sortedByDescending(sortKey),
             )
         )
     }
@@ -296,10 +304,10 @@ fun List<NotificationGroup>.toSections(
             NotificationFeedSection(
                 FeedSectionType.ALERTS,
                 FeedSectionType.ALERTS.getTitle(theme),
-                unpinned.sortedByDescending { it.latestTimestamp() },
+                unpinned.sortedByDescending(sortKey),
             )
         )
-}
+    }
     return sections
 }
 
