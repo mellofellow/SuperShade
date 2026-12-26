@@ -256,26 +256,34 @@ class TileToggler(
                     }
                 }
 
-                // Screen Recorder: try privileged SystemUI tile click, else settings fallback
+                // Screen Recorder: try privileged SystemUI tile click, then OEM/record intent, else fallback
                 id.contains("record") || id.contains("screenrecord") -> {
                     val component = tile.componentName
                     if (governor.canRunPrivileged && !component.isNullOrBlank()) {
-                        try { governor.clickTile(component) } catch (_: Exception) { openSettings(tile) }
+                        try {
+                            governor.clickTile(component)
+                        } catch (_: Exception) {
+                            launchScreenRecorderFallback(tile)
+                        }
                     } else {
-                        openSettings(tile)
+                        launchScreenRecorderFallback(tile)
                     }
                 }
-
-                // Wallet: try privileged tile click if component is known, else settings
+                
+                // Wallet: try privileged tile click, then Google Wallet / Quick Access Wallet, else settings
                 id.contains("wallet") -> {
                     val component = tile.componentName
                     if (governor.canRunPrivileged && !component.isNullOrBlank()) {
-                        try { governor.clickTile(component) } catch (_: Exception) { openSettings(tile) }
+                        try {
+                            governor.clickTile(component)
+                        } catch (_: Exception) {
+                            launchWalletFallback(tile)
+                        }
                     } else {
-                        openSettings(tile)
+                        launchWalletFallback(tile)
                     }
                 }
-                                
+
                 // Extra Dim / Reduce Bright Colors
                 id.contains("reducebright") || id.contains("extradim") -> {
                     if (governor.canRunPrivileged) {
