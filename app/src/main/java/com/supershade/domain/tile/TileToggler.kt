@@ -504,9 +504,13 @@ class TileToggler(
                 context.sendBroadcast(Intent(action).setPackage(context.packageName))
             } catch (_: Exception) {}
         }
-        try {
-            governor.runShell("cmd", "statusbar", "collapse")
-        } catch (_: Exception) {}
+        kotlinx.coroutines.CoroutineScope(
+            kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
+        ).launch {
+            try {
+                governor.runShell("cmd", "statusbar", "collapse")
+            } catch (_: Exception) {}
+        }
     }
     
     private fun launchScreenRecorderFallback(tile: TileDefinition) {
