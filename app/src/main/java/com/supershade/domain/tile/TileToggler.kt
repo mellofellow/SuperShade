@@ -275,6 +275,7 @@ class TileToggler(
                     val component = tile.componentName
                     if (governor.canRunPrivileged && !component.isNullOrBlank()) {
                         try {
+                            collapseShade()
                             governor.clickTile(component)
                         } catch (_: Exception) {
                             launchWalletFallback(tile)
@@ -493,7 +494,23 @@ class TileToggler(
         } catch (_: Exception) {}
     }
 
+    private fun collapseShade() {
+        val actions = listOf(
+            "com.supershade.action.COLLAPSE_SHADE",
+            Intent.ACTION_CLOSE_SYSTEM_DIALOGS,
+        )
+        for (action in actions) {
+            try {
+                context.sendBroadcast(Intent(action).setPackage(context.packageName))
+            } catch (_: Exception) {}
+        }
+        try {
+            governor.runShell("cmd", "statusbar", "collapse")
+        } catch (_: Exception) {}
+    }
+    
     private fun launchScreenRecorderFallback(tile: TileDefinition) {
+        collapseShade()
         val candidates = listOfNotNull(
             tile.componentName?.substringBefore("/")?.let { pkg ->
                 context.packageManager.getLaunchIntentForPackage(pkg)
