@@ -112,17 +112,6 @@ class TileToggler(
                     tileRepo?.reload()
                 }
 
-                // Battery / Power Saver mode
-                id.contains("battery") || id.contains("batterymode") -> {
-                    if (governor.canRunPrivileged) {
-                        governor.runShell("cmd", "power", "set-mode", if (newState) "1" else "0")
-                    } else {
-                        val intent = Intent(Intent.ACTION_POWER_USAGE_SUMMARY)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        try { context.startActivity(intent) } catch (_: Exception) { openSettings(tile) }
-                    }
-                    tileRepo?.reload()
-                }
 
                 // Master Sync: direct ContentResolver
                 id.contains("sync") -> {
@@ -253,11 +242,40 @@ class TileToggler(
                 id.contains("battery") || id.contains("batterymode") -> {
                     if (governor.canRunPrivileged) {
                         governor.setBatterySaver(newState)
+                        delay(400L)
+                        if ((context.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager)?.isPowerSaveMode != newState) {
+                            governor.runShell("cmd", "power", "set-mode", if (newState) "1" else "0")
+                            governor.runShell("settings", "put", "global", "low_power", if (newState) "1" else "0")
+                        }
+                        delay(600L)
+                        tileRepo?.reload()
+                    } else {
+                        val intent = Intent(Intent.ACTION_POWER_USAGE_SUMMARY)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        try { context.startActivity(intent) } catch (_: Exception) { openSettings(tile) }
+                    }
+                }
+
+                // Screen Recorder: try privileged SystemUI tile click, else settings fallback
+                id.contains("record") || id.contains("screenrecord") -> {
+                    val component = tile.componentName
+                    if (governor.canRunPrivileged && !component.isNullOrBlank()) {
+                        try { governor.clickTile(component) } catch (_: Exception) { openSettings(tile) }
                     } else {
                         openSettings(tile)
                     }
                 }
 
+                // Wallet: try privileged tile click if component is known, else settings
+                id.contains("wallet") -> {
+                    val component = tile.componentName
+                    if (governor.canRunPrivileged && !component.isNullOrBlank()) {
+                        try { governor.clickTile(component) } catch (_: Exception) { openSettings(tile) }
+                    } else {
+                        openSettings(tile)
+                    }
+                }
+                                
                 // Extra Dim / Reduce Bright Colors
                 id.contains("reducebright") || id.contains("extradim") -> {
                     if (governor.canRunPrivileged) {
