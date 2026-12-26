@@ -348,7 +348,13 @@ class ShadeViewModel(
     }
 
     fun toggleTile(tile: TileDefinition) {
-        viewModelScope.launch { tileToggler.toggle(tile) }
+    viewModelScope.launch {
+        tileToggler.toggle(tile)
+        if (tile.id.lowercase().contains("hotspot") || tile.id.lowercase().contains("tether")) {
+            kotlinx.coroutines.delay(700L)
+            tileRepo.reload()
+        }
+    }
     }
 
     fun moveTile(fromIndex: Int, toIndex: Int) {
