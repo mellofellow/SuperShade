@@ -493,3 +493,35 @@ class TileToggler(
         } catch (_: Exception) {}
     }
 }
+
+private fun launchScreenRecorderFallback(tile: TileDefinition) {
+    val candidates = listOfNotNull(
+        tile.componentName?.substringBefore("/")?.let { pkg ->
+            context.packageManager.getLaunchIntentForPackage(pkg)
+        },
+        Intent("com.android.systemui.screenrecord.START_RECORDING").setPackage("com.android.systemui"),
+        Intent(Settings.ACTION_SETTINGS)
+    )
+    for (intent in candidates) {
+        try {
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return
+        } catch (_: Exception) {}
+    }
+}
+
+private fun launchWalletFallback(tile: TileDefinition) {
+    val pm = context.packageManager
+    val candidates = listOfNotNull(
+        pm.getLaunchIntentForPackage("com.google.android.apps.walletnfcrel"),
+        Intent("android.service.quickaccesswallet.action.VIEW_WALLET"),
+        tile.settingsAction?.let { Intent(it) },
+        Intent(Settings.ACTION_SETTINGS)
+    )
+    for (intent in candidates) {
+        try {
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return
+        } catch (_: Exception) {}
+    }
+}
