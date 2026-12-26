@@ -60,6 +60,7 @@ class TileRepository(
     val tiles: StateFlow<List<TileDefinition>> = _tiles.asStateFlow()
 
     @Volatile private var torchEnabled = false
+    @Volatile private var hotspotActive = false
 
     init {
         // Track torch state without polling so the flashlight tile stays accurate
@@ -83,6 +84,8 @@ class TileRepository(
                 addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
                 addAction(android.content.Intent.ACTION_AIRPLANE_MODE_CHANGED)
                 addAction(LocationManager.MODE_CHANGED_ACTION)
+                addAction("android.net.conn.TETHER_STATE_CHANGED")
+                addAction("android.net.wifi.WIFI_AP_STATE_CHANGED")
                 addAction(NfcAdapter.ACTION_ADAPTER_STATE_CHANGED)
                 addAction(android.media.AudioManager.RINGER_MODE_CHANGED_ACTION)
                 addAction("android.media.VOLUME_CHANGED_ACTION")
@@ -138,7 +141,22 @@ class TileRepository(
         scope.launch { updateActiveStates() }
     }
 
+    private suspend fun refreshHotspotStateFromPrivileged() {
+        if (!governor.canRunPrivileged) return
+        try {
+            val out = governor.runShell("dumpsys", "tethering").lowercase()
+            hotspotActive =
+                (out.contains("tethered: [") && out.contains("wifi")) ||
+                out.contains("wifiapstate: 13") ||
+                (out.contains("local_only") && out.contains("ap"))
+        } catch (_: Exception) {
+            // Preserve last known state if dumpsys is unavailable
+        }
+    }
+
+
     private fun updateActiveStates() {
+        scope.launch { refreshHotspotStateFromPrivileged() }
         _tiles.value = _tiles.value.map { tile ->
             tile.copy(
                 isActive = queryTileActiveState(tile.id),
@@ -148,6 +166,7 @@ class TileRepository(
     }
 
     private suspend fun loadTiles() {
+        refreshHotspotStateFromPrivileged()
         val userConfigured = try { settings?.enabledTiles?.first() ?: emptyList() } catch (_: Exception) { emptyList() }
         val tokens = if (userConfigured.size >= 6) {
             userConfigured
@@ -305,12 +324,16 @@ class TileRepository(
                     if (torchEnabled) "On" else null
                 }
                 key.contains("hotspot") -> {
-                    val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
-                    val isAp = try {
-                        val m = wm?.javaClass?.getDeclaredMethod("isWifiApEnabled")
-                        m?.isAccessible = true
-                        (m?.invoke(wm) as? Boolean) == true
-                    } catch (_: Exception) { false }
+                    val isAp = if (governor.canRunPrivileged) {
+                        hotspotActive
+                    } else {
+                        val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+                        try {
+                            val m = wm?.javaClass?.getDeclaredMethod("isWifiApEnabled")
+                            m?.isAccessible = true
+                            (m?.invoke(wm) as? Boolean) == true
+                        } catch (_: Exception) { false }
+                    }
                     if (isAp) "Active" else null
                 }
                 key.contains("dnd") -> {
@@ -389,12 +412,16 @@ class TileRepository(
                     try { tm?.isDataEnabled == true } catch (_: Exception) { false }
                 }
                 key.contains("hotspot") -> {
-                    val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
-                    try {
-                        val m = wm?.javaClass?.getDeclaredMethod("isWifiApEnabled")
-                        m?.isAccessible = true
-                        (m?.invoke(wm) as? Boolean) == true
-                    } catch (_: Exception) { false }
+                    if (governor.canRunPrivileged) {
+                        hotspotActive
+                    } else {
+                        val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+                        try {
+                            val m = wm?.javaClass?.getDeclaredMethod("isWifiApEnabled")
+                            m?.isAccessible = true
+                            (m?.invoke(wm) as? Boolean) == true
+                        } catch (_: Exception) { false }
+                    }
                 }
                 key.contains("mute") || key.contains("sound") -> {
                     val am = context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
