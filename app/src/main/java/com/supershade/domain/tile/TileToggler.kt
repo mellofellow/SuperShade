@@ -12,6 +12,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.SupervisorJob
 
 class TileToggler(
     private val context: Context,
@@ -139,6 +140,34 @@ class TileToggler(
                             openSettings(tile)
                         }
                     }
+                }
+
+                // Wi-Fi: direct toggle on tap (no Internet popup)
+                id == "wifi" || id.contains("wifi") && !id.contains("hotspot") -> {
+                    val enable = !tile.isActive
+                    var toggled = false
+                    if (governor.canRunPrivileged) {
+                        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+                            try {
+                                governor.runShell(
+                                    "cmd",
+                                    "wifi",
+                                    "set-wifi-enabled",
+                                    if (enable) "enabled" else "disabled"
+                                )
+                            } catch (_: Exception) {}
+                        }
+                        toggled = true
+                    }
+                    if (!toggled) {
+                        try {
+                            val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+                            @Suppress("DEPRECATION")
+                            wm?.isWifiEnabled = enable
+                        } catch (_: Exception) {}
+                    }
+                    delay(400L)
+                    tileRepo?.refreshActiveStates()
                 }
 
                 // NFC: Shizuku privileged or native Floating NFC Panel
@@ -504,9 +533,7 @@ class TileToggler(
                 context.sendBroadcast(Intent(action).setPackage(context.packageName))
             } catch (_: Exception) {}
         }
-        kotlinx.coroutines.CoroutineScope(
-            kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
-        ).launch {
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 governor.runShell("cmd", "statusbar", "collapse")
             } catch (_: Exception) {}
