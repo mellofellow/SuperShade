@@ -959,12 +959,11 @@ class ShadeViewModel(
     // ---------------------------------------------------------------------------
 
     private fun syncConnectedSsid(refreshFromShell: Boolean = false) {
-    viewModelScope.launch {
-        if (refreshFromShell) {
-            tileRepo.refreshConnectedSsid()
+        viewModelScope.launch {
+            if (refreshFromShell) {
+                tileRepo.refreshConnectedSsid()
             }
-            _state.update { current ->
-                current.copy(connectedSsid = tileRepo.connectedSsid)
+            _connectedSsid.value = tileRepo.connectedSsid
             }
         }
     }
