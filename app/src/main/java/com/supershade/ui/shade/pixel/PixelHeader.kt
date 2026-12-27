@@ -79,6 +79,7 @@ import java.util.Locale
 @Composable
 fun PixelHeader(
     statusBar: StatusBarState,
+    connectedSsid: String? = null,
     isEditing: Boolean = false,
     onOpenPowerMenu: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
@@ -207,6 +208,34 @@ fun PixelHeader(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                }
+            }
+            if (!connectedSsid.isNullOrBlank()) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.65f),
+                    border = getCardBorder(alpha = 0.18f),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .clickable {
+                            haptics.lightTap()
+                            try {
+                                context.startActivity(Intent(Settings.ACTION_WIFI_SETTINGS).apply {
+                                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                                })
+                            } catch (_: Exception) {}
+                        },
+                ) {
+                    Text(
+                        text = connectedSsid,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 11.sp,
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                    )
                 }
             }
         }
