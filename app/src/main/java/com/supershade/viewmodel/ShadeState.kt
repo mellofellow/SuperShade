@@ -64,8 +64,6 @@ data class ShadeState(
     val allNotifications: List<ShadeNotification> = emptyList(),
     val visibleNotifications: List<ShadeNotification> = emptyList(),
     val tiles: List<TileDefinition> = emptyList(),
-    val tiles: List<TileDefinition> = emptyList(),
-    val connectedSsid: String? = null,
     val media: MediaState? = null,
     val theme: ShadeTheme = ShadeTheme.OneUI,
     val statusBar: StatusBarState = StatusBarState(),
