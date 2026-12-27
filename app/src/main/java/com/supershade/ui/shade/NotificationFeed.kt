@@ -1132,14 +1132,14 @@ private fun HeaderActionButton(
         interactionSource = interactionSource,
         shape = shapes.chip,
         color = if (isPrimary) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
+            MaterialTheme.colorScheme.primary
         } else {
             MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.75f)
         },
         border = BorderStroke(
             width = 1.dp,
             color = if (isPrimary) {
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
             } else {
                 MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.30f)
             },
@@ -1149,6 +1149,11 @@ private fun HeaderActionButton(
             scaleY = scale
         },
     ) {
+        val contentTint = if (isPrimary) {
+            MaterialTheme.colorScheme.onPrimary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        }
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -1157,13 +1162,13 @@ private fun HeaderActionButton(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (isPrimary) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = contentTint,
                 modifier = Modifier.size(14.dp),
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                color = if (isPrimary) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = contentTint,
             )
         }
     }
