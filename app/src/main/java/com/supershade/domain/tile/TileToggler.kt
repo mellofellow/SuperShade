@@ -305,6 +305,7 @@ class TileToggler(
                     if (governor.canRunPrivileged && !component.isNullOrBlank()) {
                         try {
                             collapseShade()
+                            delay(180L)
                             governor.clickTile(component)
                         } catch (_: Exception) {
                             launchWalletFallback(tile)
@@ -558,6 +559,7 @@ class TileToggler(
     }
 
     private fun launchWalletFallback(tile: TileDefinition) {
+        collapseShade()
         val pm = context.packageManager
         val candidates = listOfNotNull(
             pm.getLaunchIntentForPackage("com.google.android.apps.walletnfcrel"),
