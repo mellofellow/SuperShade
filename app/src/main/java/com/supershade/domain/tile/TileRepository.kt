@@ -157,19 +157,36 @@ class TileRepository(
         }
     }
 
+    suspend fun refreshConnectedSsid() {
+        if (!governor.canRunPrivileged) {
+            connectedSsid = null
+            return
+        }
+        try {
+            val out = governor.runShellOutput("cmd", "wifi", "status")
+            connectedSsid = parseConnectedSsid(out)
+        } catch (_: Exception) {
+            // Keep last known SSID on transient shell errors
+        }
+    }
+
 
     private fun updateActiveStates() {
-        scope.launch { refreshHotspotStateFromPrivileged() }
-        _tiles.value = _tiles.value.map { tile ->
-            tile.copy(
-                isActive = queryTileActiveState(tile.id),
-                subtitle = queryTileSubtitle(tile.id),
-            )
+        scope.launch {
+            refreshHotspotStateFromPrivileged()
+            refreshConnectedSsid()
+            _tiles.value = _tiles.value.map { tile ->
+                tile.copy(
+                    isActive = queryTileActiveState(tile.id),
+                    subtitle = queryTileSubtitle(tile.id),
+                )
+            }
         }
     }
 
     private suspend fun loadTiles() {
         refreshHotspotStateFromPrivileged()
+        refreshConnectedSsid()
         val userConfigured = try { settings?.enabledTiles?.first() ?: emptyList() } catch (_: Exception) { emptyList() }
         val tokens = if (userConfigured.size >= 6) {
             userConfigured
