@@ -187,6 +187,8 @@ class TileToggler(
 
                 // Volume: native Floating Volume Panel
                 id.contains("volume") -> {
+                    collapseShade()
+                    delay(150L)
                     try {
                         val panelIntent = Intent(Settings.Panel.ACTION_VOLUME)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
