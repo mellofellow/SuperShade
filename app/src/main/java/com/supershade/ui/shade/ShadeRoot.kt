@@ -135,6 +135,7 @@ fun ShadeRoot(
     onDismiss: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val connectedSsid by viewModel.connectedSsid.collectAsStateWithLifecycle()
     var isEditingTiles by remember { mutableStateOf(false) }
     val isQsExpanded = state.isQsExpanded || isEditingTiles
     var mediaCollapsed by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
@@ -697,6 +698,7 @@ fun ShadeRoot(
                             if (state.theme == ShadeTheme.Pixel) {
                                 PixelHeader(
                                     statusBar = state.statusBar,
+                                    connectedSsid = connectedSsid,
                                     isEditing = isEditingTiles,
                                     onOpenPowerMenu = { showPowerMenu = true },
                                     onOpenEdit = onOpenEditAction,
