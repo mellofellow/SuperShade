@@ -963,7 +963,8 @@ class ShadeViewModel(
         if (refreshFromShell) {
             tileRepo.refreshConnectedSsid()
             }
-                _connectedSsid.value = tileRepo.connectedSsid
+            _state.update { current ->
+                current.copy(connectedSsid = tileRepo.connectedSsid)
             }
         }
     }
