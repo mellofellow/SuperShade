@@ -55,6 +55,9 @@ class ShadeViewModel(
     private val _state = MutableStateFlow(ShadeState())
     val state: StateFlow<ShadeState> = _state.asStateFlow()
 
+    private val _connectedSsid = MutableStateFlow<String?>(null)
+    val connectedSsid: StateFlow<String?> = _connectedSsid.asStateFlow()
+
     private var positionTickerJob: Job? = null
     private var brightnessJob: Job? = null
 
@@ -959,12 +962,12 @@ class ShadeViewModel(
     viewModelScope.launch {
         if (refreshFromShell) {
             tileRepo.refreshConnectedSsid()
-        }
-        _state.update { current ->
-            current.copy(connectedSsid = tileRepo.connectedSsid)
+            }
+                _connectedSsid.value = tileRepo.connectedSsid
+            }
         }
     }
-}
+
     private fun filterFor(
         notifications: List<com.supershade.domain.notification.model.ShadeNotification>,
         category: ShadeCategory,
