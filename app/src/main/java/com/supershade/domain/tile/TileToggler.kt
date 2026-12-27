@@ -328,13 +328,12 @@ class TileToggler(
 
                 // Eye Comfort Shield / Blue Light Filter
                 id.contains("night") || id.contains("bluelight") || id.contains("eyecomfort") -> {
-                    val component = tile.componentName
-                    if (governor.canRunPrivileged) {
+                    val value = if (newState) "1" else "0"
+                        governor.putSetting("secure", "night_display_activated", value)
+                        governor.putSetting("system", "blue_light_filter", value)
+                        val component = tile.componentName
                         if (!component.isNullOrBlank()) {
                             governor.clickTile(component)
-                        } else {
-                            governor.putSetting("system", "blue_light_filter", if (newState) "1" else "0")
-                            governor.putSetting("secure", "night_display_activated", if (newState) "1" else "0")
                         }
                     } else {
                         openSettings(tile)
