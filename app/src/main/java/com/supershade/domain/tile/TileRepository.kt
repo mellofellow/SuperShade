@@ -61,6 +61,8 @@ class TileRepository(
 
     @Volatile private var torchEnabled = false
     @Volatile private var hotspotActive = false
+    @Volatile var connectedSsid: String? = null
+        private set
 
     init {
         // Track torch state without polling so the flashlight tile stays accurate
@@ -451,5 +453,18 @@ class TileRepository(
         } catch (e: Exception) {
             false
         }
+    }
+
+    fun parseConnectedSsid(wifiDump: String): String? {
+        val connectedMatch = Regex("""Wifi is connected to "([^"]+)"""").find(wifiDump)
+        if (connectedMatch != null) return connectedMatch.groupValues[1]
+    
+        val primarySection = wifiDump.substringAfter(
+            "==== Primary ClientModeManager instance ====",
+            missingDelimiterValue = wifiDump
+        )
+        val infoMatch = Regex("""(?:mWifiInfo|WifiInfo):\s*SSID:\s*"([^"]+)"""").find(primarySection)
+        val ssid = infoMatch?.groupValues?.get(1)?.trim()
+        return ssid?.takeIf { it.isNotEmpty() && !it.equals("<unknown ssid>", ignoreCase = true) }
     }
 }
