@@ -166,7 +166,7 @@ class TileRepository(
             val out = governor.runShellOutput("cmd", "wifi", "status")
             connectedSsid = parseConnectedSsid(out)
         } catch (_: Exception) {
-            // Keep last known SSID on transient shell errors
+            // Preserve the last known SSID on transient shell errors
         }
     }
 
