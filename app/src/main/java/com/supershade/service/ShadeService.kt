@@ -63,6 +63,7 @@ class ShadeService : Service() {
         const val CHANNEL_ID = "supershade_service"
         const val NOTIFICATION_ID = 1001
         const val ACTION_OPEN_SHADE = "com.supershade.action.OPEN_SHADE"
+        const val ACTION_COLLAPSE_SHADE = "com.supershade.action.COLLAPSE_SHADE"
         const val EXTRA_EXPAND_QS = "expand_qs"
     }
 
