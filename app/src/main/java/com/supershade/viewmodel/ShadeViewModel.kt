@@ -300,6 +300,7 @@ class ShadeViewModel(
         }
         mediaRepo.refresh()
         tileRepo.reload()
+        syncConnectedSsid(refreshFromShell = true)
         notificationRepo.refresh()
         updatePositionTicker(_state.value.media)
     }
@@ -348,13 +349,17 @@ class ShadeViewModel(
     }
 
     fun toggleTile(tile: TileDefinition) {
-    viewModelScope.launch {
-        tileToggler.toggle(tile)
-        if (tile.id.lowercase().contains("hotspot") || tile.id.lowercase().contains("tether")) {
-            kotlinx.coroutines.delay(700L)
-            tileRepo.reload()
+        viewModelScope.launch {
+            tileToggler.toggle(tile)
+            val id = tile.id.lowercase()
+            if (id.contains("hotspot") || id.contains("tether")) {
+                kotlinx.coroutines.delay(700L)
+                tileRepo.reload()
+            } else if (id.contains("wifi") || id.contains("internet")) {
+                kotlinx.coroutines.delay(1200L)
+                syncConnectedSsid(refreshFromShell = true)
+            }
         }
-    }
     }
 
     fun moveTile(fromIndex: Int, toIndex: Int) {
@@ -950,6 +955,16 @@ class ShadeViewModel(
 
     // ---------------------------------------------------------------------------
 
+    private fun syncConnectedSsid(refreshFromShell: Boolean = false) {
+    viewModelScope.launch {
+        if (refreshFromShell) {
+            tileRepo.refreshConnectedSsid()
+        }
+        _state.update { current ->
+            current.copy(connectedSsid = tileRepo.connectedSsid)
+        }
+    }
+}
     private fun filterFor(
         notifications: List<com.supershade.domain.notification.model.ShadeNotification>,
         category: ShadeCategory,
