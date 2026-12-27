@@ -165,6 +165,8 @@ class ShadeService : Service() {
         if (intent?.action == ACTION_OPEN_SHADE) {
             val expandQs = intent.getBooleanExtra(EXTRA_EXPAND_QS, false)
             shadeViewModel.open(expandQs)
+            } else if (intent?.action == ACTION_COLLAPSE_SHADE) {
+            collapseShadeNow()
         }
         return START_STICKY
     }
@@ -187,6 +189,15 @@ class ShadeService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    // Internal shade controls
+    // ---------------------------------------------------------------------------
+
+    private fun collapseShadeNow() {
+        shadeViewModel.close()
+        windowManager.hide()
+    }
+
+    // ---------------------------------------------------------------------------
     // ---------------------------------------------------------------------------
     // Notification channel + foreground notification
     // ---------------------------------------------------------------------------
