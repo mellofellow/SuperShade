@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.SupervisorJob
+import android.net.wifi.WifiManager
 
 class TileToggler(
     private val context: Context,
@@ -143,9 +144,8 @@ class TileToggler(
                 }
 
                 // Wi-Fi: direct toggle on tap (no Internet popup)
-                id == "wifi" || id.contains("wifi") && !id.contains("hotspot") -> {
+                id == "wifi" || (id.contains("wifi") && !id.contains("hotspot")) -> {
                     val enable = !tile.isActive
-                    var toggled = false
                     if (governor.canRunPrivileged) {
                         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
                             try {
@@ -157,14 +157,14 @@ class TileToggler(
                                 )
                             } catch (_: Exception) {}
                         }
-                        toggled = true
-                    }
-                    if (!toggled) {
+                    } else {
                         try {
                             val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
                             @Suppress("DEPRECATION")
-                            wm?.isWifiEnabled = enable
-                        } catch (_: Exception) {}
+                            wm?.setWifiEnabled(enable)
+                        } catch (_: Exception) {
+                            openSettings(tile)
+                        }
                     }
                     delay(400L)
                     tileRepo?.refreshActiveStates()
