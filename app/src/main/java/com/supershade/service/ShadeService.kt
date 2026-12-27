@@ -58,20 +58,11 @@ class ShadeService : Service() {
     private val windowManager: ShadeWindowManager by inject()
     private val headsUpOverlay: HeadsUpOverlay by inject()
     private var gestureOverlay: GestureOverlay? = null
-    private var collapseReceiverRegistered = false
-    private val collapseShadeReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action == ACTION_COLLAPSE_SHADE) {
-                scope.launch { shadeViewModel.close() }
-            }
-        }
-    }
 
     companion object {
         const val CHANNEL_ID = "supershade_service"
         const val NOTIFICATION_ID = 1001
         const val ACTION_OPEN_SHADE = "com.supershade.action.OPEN_SHADE"
-        const val ACTION_COLLAPSE_SHADE = "com.supershade.action.COLLAPSE_SHADE"
         const val EXTRA_EXPAND_QS = "expand_qs"
     }
 
@@ -83,15 +74,6 @@ class ShadeService : Service() {
         super.onCreate()
         createNotificationChannel()
         startForeground(NOTIFICATION_ID, buildNotification())
-
-        val filter = IntentFilter(ACTION_COLLAPSE_SHADE)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(collapseShadeReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
-        } else {
-            @Suppress("UnspecifiedRegisterReceiverFlag")
-            registerReceiver(collapseShadeReceiver, filter)
-        }
-        collapseReceiverRegistered = true
 
         var currentSplitMode = com.supershade.settings.SplitGestureMode.TOGETHER
         settings.splitGestureMode
@@ -189,12 +171,6 @@ class ShadeService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
-        if (collapseReceiverRegistered) {
-            try {
-                unregisterReceiver(collapseShadeReceiver)
-            } catch (_: Exception) {}
-            collapseReceiverRegistered = false
-        }
         gestureOverlay?.detach()
         gestureOverlay = null
         headsUpOverlay.destroy()
