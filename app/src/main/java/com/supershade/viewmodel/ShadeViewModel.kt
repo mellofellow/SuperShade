@@ -964,7 +964,6 @@ class ShadeViewModel(
                 tileRepo.refreshConnectedSsid()
             }
             _connectedSsid.value = tileRepo.connectedSsid
-            }
         }
     }
 
