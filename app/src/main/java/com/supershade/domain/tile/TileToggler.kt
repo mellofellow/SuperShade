@@ -525,6 +525,12 @@ class TileToggler(
     }
 
     private fun collapseShade() {
+        try {
+            val collapseIntent = Intent(context, com.supershade.service.ShadeService::class.java).apply {
+                action = com.supershade.service.ShadeService.ACTION_COLLAPSE_SHADE
+            }
+            context.startService(collapseIntent)
+        } catch (_: Exception) {}
         val actions = listOf(
             "com.supershade.action.COLLAPSE_SHADE",
             Intent.ACTION_CLOSE_SYSTEM_DIALOGS,
