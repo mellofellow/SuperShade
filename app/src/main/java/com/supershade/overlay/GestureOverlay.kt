@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.PixelFormat
 import android.view.Gravity
 import android.view.MotionEvent
+import android.util.Log
 import android.view.VelocityTracker
 import android.view.View
 import android.view.WindowManager
@@ -101,11 +102,7 @@ private val captureHeight = (10 * context.resources.displayMetrics.density).toIn
                         velocityTracker = VelocityTracker.obtain().apply {
                             addMovement(event)
                         }
-                        val edgeExclusionPx = 10f * density
-                        val screenWidth = context.resources.displayMetrics.widthPixels
-                        if (startX < edgeExclusionPx || startX > (screenWidth - edgeExclusionPx)) {
-                            return@setOnTouchListener false
-                        }
+                        Log.d("SuperShadePull", "DOWN rawX=${event.rawX} rawY=${event.rawY}")
                         true
                     }
                     MotionEvent.ACTION_MOVE -> {
@@ -142,30 +139,24 @@ private val captureHeight = (10 * context.resources.displayMetrics.density).toIn
                             val ratio = startX / screenWidth.toFloat()
                             val mode = splitGestureMode()
 
-                            val isCutoutDeadband = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-                                val cutout = v.rootWindowInsets?.displayCutout
-                                val topRect = cutout?.boundingRectTop
-                                if (topRect != null && !topRect.isEmpty) {
-                                    val d = context.resources.displayMetrics.density
-                                    startX >= (topRect.left - 12 * d) && startX <= (topRect.right + 12 * d)
-                                } else false
-                            } else false
-
                             val expandQs = when {
                                 mode == SplitGestureMode.ALWAYS_NOTIFICATIONS -> false
                                 mode == SplitGestureMode.ALWAYS_QUICK_SETTINGS -> true
                                 mode.isTogether -> false
-                                isCutoutDeadband -> false
                                 mode == SplitGestureMode.SEPARATE_30_70 -> ratio < 0.30f
                                 mode == SplitGestureMode.SEPARATE_50_50 -> ratio > 0.50f
                                 mode == SplitGestureMode.SEPARATE_70_30 -> ratio > 0.70f
                                 else -> false
                             }
+                            Log.d("SuperShadePull", "TRIGGER expandQs=$expandQs dy=$deltaY vy=$yVelocity")
                             onSwipeDown(expandQs)
                         }
                         true
                     }
                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        if (event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                            Log.d("SuperShadePull", "CANCEL rawX=${event.rawX} rawY=${event.rawY}")
+                        }
                         triggered = false
                         isBrightnessScrubbing = false
                         lastBrightnessStep = -1
