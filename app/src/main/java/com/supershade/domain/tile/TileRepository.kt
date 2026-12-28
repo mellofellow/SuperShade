@@ -359,8 +359,8 @@ class TileRepository(
                 key.contains("dnd") -> {
                     val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
                     when (nm?.currentInterruptionFilter) {
-                        NotificationManager.INTERRUPTION_FILTER_PRIORITY -> "Priority only"
-                        NotificationManager.INTERRUPTION_FILTER_ALARMS   -> "Alarms only"
+                        NotificationManager.INTERRUPTION_FILTER_PRIORITY ->
+                            if (governor.canRunPrivileged) "Scheduled on" else "Priority only"NotificationManager.INTERRUPTION_FILTER_ALARMS   -> "Alarms only"
                         NotificationManager.INTERRUPTION_FILTER_NONE     -> "Silent"
                         else -> null
                     }
