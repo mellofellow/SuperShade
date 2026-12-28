@@ -107,7 +107,10 @@ class ShadeWindowManager(
     private fun applyBackdropTheme(backdrop: BackdropTheme, opacity: Float = 0.78f) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             @Suppress("DEPRECATION")
-            params.flags = params.flags and WindowManager.LayoutParams.FLAG_BLUR_BEHIND.inv()
+            params.flags = params.flags and
+                WindowManager.LayoutParams.FLAG_BLUR_BEHIND.inv() or
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
             params.blurBehindRadius = 0
             overlayView?.let { view ->
                 if (view.isAttachedToWindow) {
