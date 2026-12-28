@@ -144,9 +144,16 @@ fun PixelTilePill(
         label = "pixelTileDotWidth",
     )
 
+    val isNightTile = remember(tile.id) {
+        val id = tile.id.lowercase()
+        id.contains("night") || id.contains("bluelight") || id.contains("eyecomfort")
+    }
+    val nightOrange = Color(0xFFFF9800)
+
     val pillBgColor by animateColorAsState(
         targetValue = when {
             isEditing -> MaterialTheme.colorScheme.surfaceContainerHigh
+            isActive && isNightTile -> nightOrange
             isActive -> MaterialTheme.colorScheme.primary
             else -> MaterialTheme.colorScheme.surfaceContainerHigh
         },
@@ -157,6 +164,7 @@ fun PixelTilePill(
     val onPillColor by animateColorAsState(
         targetValue = when {
             isEditing -> MaterialTheme.colorScheme.onSurface
+            isActive && isNightTile -> Color(0xFF1A1200)
             isActive -> MaterialTheme.colorScheme.onPrimary
             else -> MaterialTheme.colorScheme.onSurface
         },
