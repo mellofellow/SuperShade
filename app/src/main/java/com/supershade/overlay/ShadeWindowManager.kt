@@ -170,7 +170,12 @@ class ShadeWindowManager(
         val s = viewModel.state.value
         applyBackdropTheme(s.backdropTheme, s.backdropOpacity)
 
-        val view = ComposeView(context).apply {
+        val view = object : ComposeView(context) {
+            override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+                if (handoffController.onInterceptTouchEvent(ev)) return true
+                return super.onInterceptTouchEvent(ev)
+            }
+        }.apply {
             setViewTreeLifecycleOwner(owner)
             setViewTreeViewModelStoreOwner(owner)
             setViewTreeSavedStateRegistryOwner(owner)
@@ -364,34 +369,47 @@ private class TopEdgeHandoffController(
     @SuppressLint("ClickableViewAccessibility")
     fun attachTo(view: View) {
         view.setOnTouchListener { _, event ->
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    downX = event.x
-                    downY = event.y
-                    startedInTopEdge = downY <= statusBarHeightPx + touchSlop
-                    handedOff = false
-                    false
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    if (!startedInTopEdge || handedOff) return@setOnTouchListener false
-                    val dy = event.y - downY
-                    val dx = abs(event.x - downX)
-                    if (dy > touchSlop * 1.5f && dy > dx * 1.5f) {
-                        handedOff = true
-                        dismissOverlay()
-                        mainHandler.postDelayed({ reattachGestureOverlayIfNeeded() }, 600L)
-                        true
-                    } else {
-                        false
-                    }
-                }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    startedInTopEdge = false
-                    handedOff = false
-                    false
-                }
-                else -> false
+            handleMotionEvent(event)
+            false
+         }
+     }
+
+    fun onInterceptTouchEvent(event: MotionEvent): Boolean {
+        return handleMotionEvent(event)
+    }
+
+    private fun handleMotionEvent(event: MotionEvent): Boolean {
+        return when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = event.x
+                downY = event.y
+                // overlayView is already offset by statusBarPx, so touches near y=0
+                // (or within the top handoff band) count as a top-edge pull.
+                startedInTopEdge = downY <= touchSlop * 3f
+                handedOff = false
+                false
             }
+            MotionEvent.ACTION_MOVE -> {
+                if (!startedInTopEdge || handedOff) return false
+                val dy = event.y - downY
+                val dx = abs(event.x - downX)
+                if (dy > touchSlop * 1.5f && dy > dx * 1.5f) {
+                    handedOff = true
+                    dismissOverlay()
+                    mainHandler.postDelayed({ reattachGestureOverlayIfNeeded() }, 600L)
+                    true
+                } else {
+                    false
+                }
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                startedInTopEdge = false
+                handedOff = false
+                false
+            }
+            else -> false
+        }
+    }
         }
     }
 }
