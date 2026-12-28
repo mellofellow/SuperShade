@@ -61,6 +61,13 @@ class ShadeWindowManager(
     private val windowManager: WindowManager = context.getSystemService()!!
     private var overlayView: ComposeView? = null
     private var statusBarBlockerView: View? = null
+    private val handoffController by lazy {
+        TopEdgeHandoffController(
+            context = context,
+            statusBarHeightPx = getStatusBarHeightPx(),
+            dismissOverlay = { hide() }
+        )
+    }
 
     // A fresh ShadeLifecycleOwner is created on each show() call because
     // LifecycleRegistry cannot transition out of DESTROYED back to RESUMED.
@@ -139,6 +146,7 @@ class ShadeWindowManager(
             params.y = statusBarPx
             params.height = (context.resources.displayMetrics.heightPixels - statusBarPx).coerceAtLeast(1)
             overlayView?.let { existing ->
+                handoffController.attachTo(existing)
                 if (existing.isAttachedToWindow) {
                     try {
                         windowManager.updateViewLayout(existing, params)
@@ -200,6 +208,7 @@ class ShadeWindowManager(
         overlayView = view
         try {
             windowManager.addView(view, params)
+            handoffController.attachTo(view)
         } catch (e: Exception) {
             android.util.Log.e("ShadeWindowManager", "Failed to add overlay window", e)
         }
