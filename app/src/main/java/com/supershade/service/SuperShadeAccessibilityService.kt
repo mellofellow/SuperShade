@@ -79,8 +79,13 @@ class SuperShadeAccessibilityService : AccessibilityService() {
             .map { it.isOpen }
             .distinctUntilChanged()
             .onEach { isOpen ->
-                setTouchCaptureTouchable(!isOpen)
-                if (isOpen) shadeWindowManager.show() else shadeWindowManager.hide()
+                if (isOpen) {
+                    detachAccessibilityTouchCapture()
+                    shadeWindowManager.show()
+                } else {
+                    shadeWindowManager.hide()
+                    attachAccessibilityTouchCapture()
+                }
             }
             .launchIn(scope)
 
