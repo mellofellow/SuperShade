@@ -66,6 +66,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -220,6 +221,12 @@ fun ShadeRoot(
     val dismissThresholdPx = with(density) { 54.dp.toPx() }
     val velocityThresholdPxPerSec = with(density) { 450.dp.toPx() }
     val maxHorizontalPanPx = with(density) { 60.dp.toPx() }
+
+    // Top click-through clearance when open (cutout / status bar height)
+    val statusBarTopPx = WindowInsets.statusBars.getTop(density)
+    val cutoutTopPx = WindowInsets.displayCutout.getTop(density)
+    val topClearancePx = maxOf(statusBarTopPx, cutoutTopPx)
+    val topClearanceDp = with(density) { topClearancePx.toDp() }
 
     var openTimeMs by remember { mutableStateOf(System.currentTimeMillis()) }
     var isSettled by remember { mutableStateOf(false) }
@@ -461,9 +468,11 @@ fun ShadeRoot(
                         1.0f to Color.Black.copy(alpha = bottomAlpha),
                     )
                 }
+                val scrimTopInsetDp = if (state.isOpen) topClearanceDp else 0.dp
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .padding(top = scrimTopInsetDp)
                         .background(scrimBrush)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
@@ -483,6 +492,7 @@ fun ShadeRoot(
                     visible = state.isOpen,
                     enter = slideInVertically(spring(dampingRatio = 0.78f, stiffness = 420f)) { -it } + fadeIn(tween(180)),
                     exit  = slideOutVertically(spring(dampingRatio = 0.85f, stiffness = 460f)) { -it } + fadeOut(tween(160)),
+                    modifier = Modifier.padding(top = topClearanceDp),
                 ) {
                     val glassBackdrop = when {
                         opacity >= 0.99f -> {
@@ -499,7 +509,7 @@ fun ShadeRoot(
                         modifier = Modifier
                             .fillMaxWidth()
                             .wrapContentHeight(align = Alignment.Top)
-                            .heightIn(max = screenHeightDp)
+                            .heightIn(max = (screenHeightDp - topClearanceDp).coerceAtLeast(0.dp))
                             .onSizeChanged { panelHeightPx = it.height }
                             .pointerInput(isQsExpanded, isEditingTiles, isTogether, state.activePanel, state.visibleNotifications.size) {
                                 if (isEditingTiles) return@pointerInput
@@ -673,9 +683,7 @@ fun ShadeRoot(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .wrapContentHeight(align = Alignment.Top)
-                                .heightIn(max = screenHeightDp)
-                                .displayCutoutPadding()
-                                .statusBarsPadding()
+                                .heightIn(max = (screenHeightDp - topClearanceDp).coerceAtLeast(0.dp))
                                 .navigationBarsPadding(),
                         ) {
                         // Top Status Bar (Clock, Battery, Lock, Settings, Power, Edit)
