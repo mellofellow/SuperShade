@@ -410,6 +410,4 @@ private class TopEdgeHandoffController(
             else -> false
         }
     }
-        }
-    }
 }
