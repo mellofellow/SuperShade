@@ -14,6 +14,40 @@ import kotlinx.coroutines.withContext
 import rikka.shizuku.Shizuku
 
 class StatusBarGovernor(
+    private val suppressedZenRuleIds = linkedSetOf<String>()
+
+suspend fun setDndOverride(enabled: Boolean): Boolean = withContext(Dispatchers.IO) {
+    if (enabled) {
+        // Re-enable rules we temporarily suppressed during this session, if any
+        suppressedZenRuleIds.forEach { id ->
+            runShell("cmd", "notification", "set-zen-rule-enabled", id, "true")
+        }
+        suppressedZenRuleIds.clear()
+        return@withContext runShell("cmd", "notification", "set_dnd", "on")
+    }
+
+    // 1. Try standard off + zen reset first
+    runShell("cmd", "notification", "set_dnd", "off")
+    runShell("cmd", "notification", "set_zen_mode", "0")
+
+    // 2. If still in Zen, find active AutomaticZenRules (STATE_TRUE) and temporarily disable them
+    val dump = runShellOutput("dumpsys", "notification", "--noredact")
+    val activeIds = Regex("""ZenRule\[id=([^,]+),state=STATE_TRUE,enabled=TRUE""")
+        .findAll(dump)
+        .map { it.groupValues[1] }
+        .filterNot { it.equals("null", ignoreCase = true) }
+        .distinct()
+        .toList()
+
+    activeIds.forEach { id ->
+        if (runShell("cmd", "notification", "set-zen-rule-enabled", id, "false")) {
+            suppressedZenRuleIds.add(id)
+        }
+    }
+
+    runShell("cmd", "notification", "set_dnd", "off")
+}
+
     private val context: Context,
     private val connector: ShizukuPlusConnector,
 ) {
