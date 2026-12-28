@@ -1,6 +1,7 @@
 package com.supershade.overlay
 
 import android.annotation.SuppressLint
+import android.util.Log
 import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
@@ -119,10 +120,7 @@ class ShadeWindowManager(
     private fun applyBackdropTheme(backdrop: BackdropTheme, opacity: Float = 0.78f) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             @Suppress("DEPRECATION")
-            params.flags = params.flags and
-                WindowManager.LayoutParams.FLAG_BLUR_BEHIND.inv() or
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+            params.flags = params.flags and WindowManager.LayoutParams.FLAG_BLUR_BEHIND.inv()
             params.blurBehindRadius = 0
             overlayView?.let { view ->
                 if (view.isAttachedToWindow) {
@@ -145,13 +143,13 @@ class ShadeWindowManager(
         showTimestampMs = System.currentTimeMillis()
         hideJob?.cancel()
         hideJob = null
+        Log.d("SuperShadePull", "SWM.show expandQs=$expandQs existing=${overlayView != null}")
 
         if (overlayView != null) {
             val statusBarPx = getStatusBarHeightPx()
             params.y = statusBarPx
             params.height = (context.resources.displayMetrics.heightPixels - statusBarPx).coerceAtLeast(1)
             overlayView?.let { existing ->
-                handoffController.attachTo(existing)
                 if (existing.isAttachedToWindow) {
                     try {
                         windowManager.updateViewLayout(existing, params)
@@ -161,7 +159,10 @@ class ShadeWindowManager(
             if (!viewModel.state.value.isOpen) {
                 viewModel.open(expandQs = expandQs)
             }
-            scope.launch { governor?.collapse() }
+            scope.launch {
+                val collapsed = governor?.collapse()
+                Log.d("SuperShadePull", "SWM.collapse(existing) result=$collapsed")
+            }
             return
         }
 
@@ -213,7 +214,6 @@ class ShadeWindowManager(
         overlayView = view
         try {
             windowManager.addView(view, params)
-            handoffController.attachTo(view)
         } catch (e: Exception) {
             android.util.Log.e("ShadeWindowManager", "Failed to add overlay window", e)
         }
@@ -221,7 +221,10 @@ class ShadeWindowManager(
         if (!viewModel.state.value.isOpen) {
             viewModel.open(expandQs = expandQs)
         }
-        scope.launch { governor?.collapse() }
+        scope.launch {
+            val collapsed = governor?.collapse()
+            Log.d("SuperShadePull", "SWM.collapse(new) result=$collapsed")
+        }
     }
 
     /** Removes the shade overlay and cleans up Compose / Lifecycle resources after exit animation. */
