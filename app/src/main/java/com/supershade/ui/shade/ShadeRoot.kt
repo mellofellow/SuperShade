@@ -223,9 +223,11 @@ fun ShadeRoot(
     val maxHorizontalPanPx = with(density) { 60.dp.toPx() }
 
     // Top click-through clearance when open (cutout / status bar height)
-    val statusBarTopPx = WindowInsets.statusBars.getTop(density)
-    val cutoutTopPx = WindowInsets.displayCutout.getTop(density)
-    val topClearancePx = maxOf(statusBarTopPx, cutoutTopPx)
+    val composeView = androidx.compose.ui.platform.LocalView.current
+    val rootInsets = androidx.core.view.ViewCompat.getRootWindowInsets(composeView)
+    val statusBarTopPx = rootInsets?.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars())?.top ?: 0
+    val cutoutTopPx = rootInsets?.getInsets(androidx.core.view.WindowInsetsCompat.Type.displayCutout())?.top ?: 0
+    val topClearancePx: Int = maxOf(statusBarTopPx, cutoutTopPx)
     val topClearanceDp = with(density) { topClearancePx.toDp() }
 
     var openTimeMs by remember { mutableStateOf(System.currentTimeMillis()) }
