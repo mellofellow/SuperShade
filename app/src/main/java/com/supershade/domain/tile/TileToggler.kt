@@ -437,8 +437,6 @@ class TileToggler(
     private fun openDndSettingsFallback(nm: android.app.NotificationManager?) {
         val action = if (nm?.isNotificationPolicyAccessGranted == false) {
             Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS
-        } else if (android.os.Build.VERSION.SDK_INT >= 36) {
-            Settings.ACTION_AUTOMATIC_ZEN_RULE_SETTINGS
         } else {
             "android.settings.ZEN_MODE_SETTINGS"
         }
