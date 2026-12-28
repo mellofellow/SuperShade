@@ -1,11 +1,15 @@
 package com.supershade.overlay
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.view.WindowInsets
 import android.view.KeyEvent
@@ -36,6 +40,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 /**
  * Creates and manages the full-screen [TYPE_APPLICATION_OVERLAY] Compose window
@@ -61,7 +66,14 @@ class ShadeWindowManager(
     private val windowManager: WindowManager = context.getSystemService()!!
     private var overlayView: ComposeView? = null
     private var statusBarBlockerView: View? = null
-    
+    private val handoffController: TopEdgeHandoffController by lazy {
+        TopEdgeHandoffController(
+            context = context,
+            statusBarHeightPx = getStatusBarHeightPx(),
+            dismissOverlay = { hide() }
+        )
+    }
+
     // A fresh ShadeLifecycleOwner is created on each show() call because
     // LifecycleRegistry cannot transition out of DESTROYED back to RESUMED.
     private var lifecycleOwner: ShadeLifecycleOwner? = null
@@ -139,6 +151,7 @@ class ShadeWindowManager(
             params.y = statusBarPx
             params.height = (context.resources.displayMetrics.heightPixels - statusBarPx).coerceAtLeast(1)
             overlayView?.let { existing ->
+                handoffController.attachTo(existing)
                 if (existing.isAttachedToWindow) {
                     try {
                         windowManager.updateViewLayout(existing, params)
@@ -157,7 +170,7 @@ class ShadeWindowManager(
         val s = viewModel.state.value
         applyBackdropTheme(s.backdropTheme, s.backdropOpacity)
 
-        val View = ComposeView(context).apply {
+        val view = ComposeView(context).apply {
             setViewTreeLifecycleOwner(owner)
             setViewTreeViewModelStoreOwner(owner)
             setViewTreeSavedStateRegistryOwner(owner)
@@ -192,7 +205,6 @@ class ShadeWindowManager(
                 }
             }
         }
-        
         overlayView = view
 
         val statusBarPx = getStatusBarHeightPx()
@@ -201,6 +213,7 @@ class ShadeWindowManager(
         overlayView = view
         try {
             windowManager.addView(view, params)
+            handoffController.attachTo(view)
         } catch (e: Exception) {
             android.util.Log.e("ShadeWindowManager", "Failed to add overlay window", e)
         }
@@ -332,5 +345,53 @@ private class ShadeLifecycleOwner :
     fun stop() {
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
         viewModelStoreInstance.clear()
+    }
+}
+private class TopEdgeHandoffController(
+    private val context: Context,
+    private val statusBarHeightPx: Int,
+    private val dismissOverlay: () -> Unit,
+    private val reattachGestureOverlayIfNeeded: () -> Unit = {},
+) {
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    private var downX = 0f
+    private var downY = 0f
+    private var startedInTopEdge = false
+    private var handedOff = false
+
+    @SuppressLint("ClickableViewAccessibility")
+    fun attachTo(view: View) {
+        view.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = event.x
+                    downY = event.y
+                    startedInTopEdge = downY <= statusBarHeightPx + touchSlop
+                    handedOff = false
+                    false
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (!startedInTopEdge || handedOff) return@setOnTouchListener false
+                    val dy = event.y - downY
+                    val dx = abs(event.x - downX)
+                    if (dy > touchSlop * 1.5f && dy > dx * 1.5f) {
+                        handedOff = true
+                        dismissOverlay()
+                        mainHandler.postDelayed({ reattachGestureOverlayIfNeeded() }, 600L)
+                        true
+                    } else {
+                        false
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    startedInTopEdge = false
+                    handedOff = false
+                    false
+                }
+                else -> false
+            }
+        }
     }
 }
