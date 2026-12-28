@@ -13,6 +13,7 @@ import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.view.WindowInsets
 import android.view.KeyEvent
+import android.widget.FrameLayout
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.OnBackPressedDispatcherOwner
 import androidx.activity.setViewTreeOnBackPressedDispatcherOwner
@@ -64,7 +65,7 @@ class ShadeWindowManager(
 ) {
 
     private val windowManager: WindowManager = context.getSystemService()!!
-    private var overlayView: ComposeView? = null
+    private var overlayView: View? = null
     private var statusBarBlockerView: View? = null
     private val handoffController: TopEdgeHandoffController by lazy {
         TopEdgeHandoffController(
@@ -170,12 +171,7 @@ class ShadeWindowManager(
         val s = viewModel.state.value
         applyBackdropTheme(s.backdropTheme, s.backdropOpacity)
 
-        val view = object : ComposeView(context) {
-            override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
-                if (handoffController.onInterceptTouchEvent(ev)) return true
-                return super.onInterceptTouchEvent(ev)
-            }
-        }.apply {
+        val composeView = ComposeView(context).apply {
             setViewTreeLifecycleOwner(owner)
             setViewTreeViewModelStoreOwner(owner)
             setViewTreeSavedStateRegistryOwner(owner)
@@ -210,6 +206,18 @@ class ShadeWindowManager(
                 }
             }
         }
+        val view = object : FrameLayout(context) {
+            override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+                if (handoffController.onInterceptTouchEvent(ev)) return true
+                return super.onInterceptTouchEvent(ev)
+            }
+        }.apply {
+            addView(
+                composeView,
+                FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+            )
+        }
+
         overlayView = view
 
         val statusBarPx = getStatusBarHeightPx()
@@ -410,5 +418,4 @@ private class TopEdgeHandoffController(
             else -> false
         }
     }
-}
 }
