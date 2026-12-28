@@ -61,7 +61,7 @@ class ShadeWindowManager(
     private val windowManager: WindowManager = context.getSystemService()!!
     private var overlayView: ComposeView? = null
     private var statusBarBlockerView: View? = null
-    private val handoffController by lazy {
+    private val handoffController: TopEdgeHandoffController by lazy {
         TopEdgeHandoffController(
             context = context,
             statusBarHeightPx = getStatusBarHeightPx(),
