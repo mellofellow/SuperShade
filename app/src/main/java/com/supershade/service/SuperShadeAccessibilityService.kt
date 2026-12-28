@@ -60,6 +60,9 @@ class SuperShadeAccessibilityService : AccessibilityService() {
 
     private var windowManager: WindowManager? = null
     private var touchCaptureView: View? = null
+    // Add as a field on SuperShadeAccessibilityService:
+    private var touchCaptureParams: WindowManager.LayoutParams? = null
+    
     @Volatile private var isSuperShadeActive = false
     @Volatile private var currentSplitGestureMode = com.supershade.settings.SplitGestureMode.TOGETHER
     /** Epoch-ms of the last time SuperShade was opened via TYPE_WINDOWS_CHANGED; used to debounce false triggers. */
@@ -76,6 +79,7 @@ class SuperShadeAccessibilityService : AccessibilityService() {
             .map { it.isOpen }
             .distinctUntilChanged()
             .onEach { isOpen ->
+                setTouchCaptureTouchable(!isOpen)
                 if (isOpen) shadeWindowManager.show() else shadeWindowManager.hide()
             }
             .launchIn(scope)
@@ -117,7 +121,23 @@ class SuperShadeAccessibilityService : AccessibilityService() {
             .launchIn(scope)
     }
 
-
+    private fun setTouchCaptureTouchable(touchable: Boolean) {
+        val view = touchCaptureView ?: return
+        val params = touchCaptureParams ?: return
+        val wm = windowManager ?: return
+        val newFlags = if (touchable) {
+            params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+        } else {
+            params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        }
+        if (params.flags != newFlags) {
+            params.flags = newFlags
+            try {
+                wm.updateViewLayout(view, params)
+            } catch (_: Throwable) {}
+        }
+    }
+    
     private fun attachAccessibilityTouchCapture() {
         if (touchCaptureView != null) return
 
