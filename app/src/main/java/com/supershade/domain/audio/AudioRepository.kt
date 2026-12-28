@@ -50,6 +50,33 @@ data class VolumeState(
  */
 class AudioRepository(private val context: Context) {
 
+        data class PreMuteSnapshot(
+                val musicVolume: Int,
+                val ringerMode: Int,
+            )
+        
+            fun isMediaAndRingerMuted(): Boolean {
+                val musicZero = getStreamVolume(AudioManager.STREAM_MUSIC) == 0
+                val ringerMuted = audioManager.ringerMode != AudioManager.RINGER_MODE_NORMAL
+                return musicZero && ringerMuted
+            }
+        
+            fun muteMediaAndRinger(): PreMuteSnapshot {
+                val prevMusic = getStreamVolume(AudioManager.STREAM_MUSIC)
+                val prevRinger = audioManager.ringerMode
+                setStreamVolume(AudioManager.STREAM_MUSIC, 0)
+                try {
+                    audioManager.adjustStreamVolume(
+                        AudioManager.STREAM_MUSIC,
+                        AudioManager.ADJUST_MUTE,
+                        0,
+                    )
+                } catch (_: Exception) {}
+                setRingerMode(AudioManager.RINGER_MODE_SILENT)
+                return PreMuteSnapshot(musicVolume = prevMusic, ringerMode = prevRinger)
+            }
+    
+
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
 
