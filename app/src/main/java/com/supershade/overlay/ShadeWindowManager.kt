@@ -180,14 +180,18 @@ class ShadeWindowManager(
             }
         }
         overlayView = view
+        val statusBarPx = getStatusBarHeightPx()
+        view.viewTreeObserver.addOnComputeInternalInsetsListener { info ->
+            info.setTouchableInsets(
+                android.view.ViewTreeObserver.InternalInsetsInfo.TOUCHABLE_INSETS_REGION
+            )
+            info.touchableRegion.set(0, statusBarPx, view.width, view.height)
+        }
         try {
             windowManager.addView(view, params)
         } catch (e: Exception) {
             android.util.Log.e("ShadeWindowManager", "Failed to add overlay window", e)
         }
-        // attachStatusBarBlocker()
-        // Dispatch window insets to the ComposeView so statusBarsPadding() and
-        // similar modifiers resolve to the correct values in an overlay window.
         view.requestApplyInsets()
         if (!viewModel.state.value.isOpen) {
             viewModel.open(expandQs = expandQs)
@@ -221,6 +225,16 @@ class ShadeWindowManager(
 
     /** Returns true when the shade overlay is currently attached to the window. */
     fun isShowing(): Boolean = overlayView != null
+
+    private fun getStatusBarHeightPx(): Int {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val top = windowManager.currentWindowMetrics.windowInsets
+                .getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top
+            if (top > 0) return top
+        }
+        val resId = context.resources.getIdentifier("status_bar_height", "dimen", "android")
+        return if (resId > 0) context.resources.getDimensionPixelSize(resId) else 115
+    }
 
     // Adds an invisible full-width view at the top of the screen that consumes all touch events
     // in the status bar height zone, preventing the native status bar from intercepting swipes
