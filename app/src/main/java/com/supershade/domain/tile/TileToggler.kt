@@ -39,6 +39,7 @@ class TileToggler(
         // Optimistically update visual state immediately so touch feels instant
         tileRepo?.setTileActiveOptimistic(tile.id, newState)
 
+        var skipPostToggleRefresh = false
         try {
             when {
                 // Flashlight: direct CameraManager
@@ -64,27 +65,7 @@ class TileToggler(
 
                 // Do Not Disturb: direct NotificationManager or NotificationCollector listener
                 id.contains("dnd") || id.contains("donotdisturb") -> {
-                    if (governor.canRunPrivileged) {
-                        governor.runShell("cmd", "notification", "set_dnd", if (newState) "on" else "off")
-                        if (!newState) {
-                            // Clear any active Zen/Mode/Bedtime overrides when user explicitly turns DND off
-                            governor.runShell("cmd", "notification", "set_zen_mode", "0")
-                            governor.runShell("settings", "put", "global", "zen_mode", "0")
-                        }
-                    } else {
-                        val filter = if (newState) android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY
-                                     else android.app.NotificationManager.INTERRUPTION_FILTER_ALL
-                        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager
-                        if (nm?.isNotificationPolicyAccessGranted == true) {
-                            try { nm.setInterruptionFilter(filter) } catch (_: Exception) {}
-                        } else {
-                            try {
-                                NotificationCollector.instance?.requestInterruptionFilter(filter)
-                            } catch (_: Exception) {
-                                openSettings(tile)
-                            }
-                        }
-                    }
+                    skipPostToggleRefresh = toggleDnd(tile, newState)
                 }
 
                 // Sound Mode / Mute: direct AudioRepository ringer cycling (Normal -> Vibrate -> Silent)
@@ -391,10 +372,80 @@ class TileToggler(
                 else -> openSettings(tile)
             }
         } finally {
-            // Confirm actual hardware state after driver applies change
-            val settleMs = if (id.contains("hotspot")) 1000L else 250L
-            delay(settleMs)
-            tileRepo?.refreshActiveStates()
+            if (!skipPostToggleRefresh) {
+                // Confirm actual hardware state after driver applies change
+                val settleMs = if (id.contains("hotspot")) 1000L else 250L
+                delay(settleMs)
+                tileRepo?.refreshActiveStates()
+            }
+        }
+    }
+
+    private suspend fun toggleDnd(tile: TileDefinition, newState: Boolean): Boolean {
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager
+
+        if (governor.canRunPrivileged) {
+            val overridden = governor.setDndOverride(newState)
+            if (!overridden && !newState) {
+                try {
+                    if (nm?.isNotificationPolicyAccessGranted == true) {
+                        nm.setInterruptionFilter(android.app.NotificationManager.INTERRUPTION_FILTER_ALL)
+                    } else {
+                        NotificationCollector.instance?.requestInterruptionFilter(
+                            android.app.NotificationManager.INTERRUPTION_FILTER_ALL
+                        )
+                    }
+                } catch (_: Exception) {}
+            }
+        } else {
+            val filter = if (newState) {
+                android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY
+            } else {
+                android.app.NotificationManager.INTERRUPTION_FILTER_ALL
+            }
+            if (nm?.isNotificationPolicyAccessGranted == true) {
+                try {
+                    nm.setInterruptionFilter(filter)
+                } catch (_: Exception) {
+                    openDndSettingsFallback(nm)
+                    return true
+                }
+            } else {
+                try {
+                    NotificationCollector.instance?.requestInterruptionFilter(filter)
+                } catch (_: Exception) {
+                    openDndSettingsFallback(nm)
+                    return true
+                }
+            }
+        }
+
+        if (!newState) {
+            delay(600L)
+            val stillActive = (nm?.currentInterruptionFilter
+                ?: android.app.NotificationManager.INTERRUPTION_FILTER_ALL) !=
+                android.app.NotificationManager.INTERRUPTION_FILTER_ALL
+            if (stillActive) {
+                tileRepo?.setTileActive(tile.id, true)
+                openDndSettingsFallback(nm)
+                return true
+            }
+        }
+        return false
+    }
+
+    private fun openDndSettingsFallback(nm: android.app.NotificationManager?) {
+        val action = if (nm?.isNotificationPolicyAccessGranted == false) {
+            Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS
+        } else {
+            Settings.ACTION_ZEN_MODE_SETTINGS
+        }
+        try {
+            context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {
+            try {
+                context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (_: Exception) {}
         }
     }
 
@@ -501,11 +552,7 @@ class TileToggler(
                 governor.runShell("svc", "data", if (newState) "enable" else "disable")
             }
             id.contains("dnd") || id.contains("donotdisturb") -> {
-                governor.runShell("cmd", "notification", "set_dnd", if (newState) "on" else "off")
-                if (!newState) {
-                    governor.runShell("cmd", "notification", "set_zen_mode", "0")
-                    governor.runShell("settings", "put", "global", "zen_mode", "0")
-                }
+                toggleDnd(tile, newState)
             }
             id.contains("battery") || id.contains("batterymode") -> {
                 governor.runShell("cmd", "power", "set-mode", if (newState) "1" else "0")
