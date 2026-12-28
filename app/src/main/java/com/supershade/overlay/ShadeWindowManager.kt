@@ -185,7 +185,7 @@ class ShadeWindowManager(
         } catch (e: Exception) {
             android.util.Log.e("ShadeWindowManager", "Failed to add overlay window", e)
         }
-        attachStatusBarBlocker()
+        // attachStatusBarBlocker()
         // Dispatch window insets to the ComposeView so statusBarsPadding() and
         // similar modifiers resolve to the correct values in an overlay window.
         view.requestApplyInsets()
@@ -199,7 +199,7 @@ class ShadeWindowManager(
     fun hide() {
         if (overlayView == null) return
         if (hideJob?.isActive == true) return
-        detachStatusBarBlocker()
+        // detachStatusBarBlocker()
         viewModel.close()
         val viewToRemove = overlayView
         val ownerToStop = lifecycleOwner
