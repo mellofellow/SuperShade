@@ -443,6 +443,10 @@ class TileRepository(
                         } catch (_: Exception) { false }
                     }
                 }
+                key.contains("night") || key.contains("bluelight") || key.contains("eyecomfort") -> {
+                    Settings.System.getInt(context.contentResolver, "blue_light_filter", 0) == 1 ||
+                    Settings.Secure.getInt(context.contentResolver, "night_display_activated", 0) == 1
+                }
                 key.contains("mute") || key.contains("sound") -> {
                     val am = context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
                     am?.ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL
