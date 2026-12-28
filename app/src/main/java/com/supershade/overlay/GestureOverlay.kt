@@ -55,7 +55,23 @@ private val captureHeight = (10 * context.resources.displayMetrics.density).toIn
             }
         }
     }
-
+    
+    fun setTouchable(touchable: Boolean) {
+        val view = overlayView ?: return
+        val wm = windowManager ?: return
+        val newFlags = if (touchable) {
+            params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+        } else {
+            params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        }
+        if (params.flags != newFlags) {
+            params.flags = newFlags
+            try {
+                wm.updateViewLayout(view, params)
+            } catch (_: Throwable) {}
+        }
+    }
+    
     fun attach() {
         if (overlayView != null) return
         var startX = 0f
