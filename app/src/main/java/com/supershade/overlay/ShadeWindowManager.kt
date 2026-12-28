@@ -181,12 +181,9 @@ class ShadeWindowManager(
         }
         overlayView = view
         val statusBarPx = getStatusBarHeightPx()
-        view.viewTreeObserver.addOnComputeInternalInsetsListener { info ->
-            info.setTouchableInsets(
-                android.view.ViewTreeObserver.InternalInsetsInfo.TOUCHABLE_INSETS_REGION
-            )
-            info.touchableRegion.set(0, statusBarPx, view.width, view.height)
-        }
+        val statusBarPx = getStatusBarHeightPx()
+        installTouchableRegionExclusion(view, statusBarPx)
+
         try {
             windowManager.addView(view, params)
         } catch (e: Exception) {
@@ -287,6 +284,37 @@ class ShadeWindowManager(
         val v = statusBarBlockerView ?: return
         statusBarBlockerView = null
         try { windowManager.removeView(v) } catch (_: Exception) {}
+    }
+}
+
+private fun installTouchableRegionExclusion(targetView: View, topInsetPx: Int) {
+    try {
+        val listenerClass = Class.forName(
+            "android.view.ViewTreeObserver\$OnComputeInternalInsetsListener"
+        )
+        val touchableInsetsRegion = 3 // InternalInsetsInfo.TOUCHABLE_INSETS_REGION
+        val proxy = java.lang.reflect.Proxy.newProxyInstance(
+            listenerClass.classLoader,
+            arrayOf(listenerClass),
+        ) { _, method, args ->
+            if (method.name == "onComputeInternalInsets" && args != null && args.isNotEmpty()) {
+                val info = args[0]
+                info.javaClass
+                    .getMethod("setTouchableInsets", Int::class.javaPrimitiveType)
+                    .invoke(info, touchableInsetsRegion)
+                val regionField = info.javaClass.getField("touchableRegion")
+                val region = regionField.get(info) as? android.graphics.Region
+                region?.set(0, topInsetPx, targetView.width, targetView.height)
+            }
+            null
+        }
+        val addMethod = android.view.ViewTreeObserver::class.java.getDeclaredMethod(
+            "addOnComputeInternalInsetsListener",
+            listenerClass,
+        )
+        addMethod.invoke(targetView.viewTreeObserver, proxy)
+    } catch (t: Throwable) {
+        android.util.Log.w("ShadeWindowManager", "Internal insets exclusion unavailable", t)
     }
 }
 
