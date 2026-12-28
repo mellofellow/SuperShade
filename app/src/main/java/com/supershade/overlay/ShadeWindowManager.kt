@@ -181,7 +181,6 @@ class ShadeWindowManager(
         }
         overlayView = view
         val statusBarPx = getStatusBarHeightPx()
-        val statusBarPx = getStatusBarHeightPx()
         installTouchableRegionExclusion(view, statusBarPx)
 
         try {
