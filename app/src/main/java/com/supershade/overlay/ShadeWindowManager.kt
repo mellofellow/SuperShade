@@ -132,6 +132,16 @@ class ShadeWindowManager(
         hideJob = null
 
         if (overlayView != null) {
+            val statusBarPx = getStatusBarHeightPx()
+            params.y = statusBarPx
+            params.height = (context.resources.displayMetrics.heightPixels - statusBarPx).coerceAtLeast(1)
+            overlayView?.let { existing ->
+                if (existing.isAttachedToWindow) {
+                    try {
+                        windowManager.updateViewLayout(existing, params)
+                    } catch (_: Exception) {}
+                }
+            }
             if (!viewModel.state.value.isOpen) {
                 viewModel.open(expandQs = expandQs)
             }
@@ -181,6 +191,10 @@ class ShadeWindowManager(
         }
         overlayView = view
 
+        val statusBarPx = getStatusBarHeightPx()
+        params.y = statusBarPx
+        params.height = (context.resources.displayMetrics.heightPixels - statusBarPx).coerceAtLeast(1)
+        overlayView = view
         try {
             windowManager.addView(view, params)
         } catch (e: Exception) {
