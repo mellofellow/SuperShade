@@ -194,7 +194,7 @@ class TileRepository(
 
         val ringerSilent = am.ringerMode == android.media.AudioManager.RINGER_MODE_SILENT
         val allOff = musicVol == 0 && ringVol == 0 && alarmVol == 0 && notifVol == 0 && ringerSilent && !inCall
-        if (allOff || (_volumeMutedByShade.value && !dndActive && !drivingActive)) {
+        if (allOff && !dndActive && !drivingActive) {
             return VolumeVisualState.MUTE_LIT
         }
 
