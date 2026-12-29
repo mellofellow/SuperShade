@@ -487,15 +487,14 @@ class TileRepository(
                     am?.ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL
                 }
                 key.contains("volume") -> {
-                    if (drivingActive && !_volumeMutedByShade.value) {
-                        true
+                    val am = context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
+                    val musicMuted = (am?.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) ?: 0) == 0
+                    val ringerMuted = am?.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL
+                    if (drivingActive) {
+                        !_volumeMutedByShade.value
                     } else {
-                        val am = context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
-                        val musicMuted = (am?.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) ?: 0) == 0
-                        val ringerMuted = am?.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL
                         !(musicMuted && ringerMuted)
-                    }
-                }
+                    }                }
                 key.contains("sync") -> {
                     android.content.ContentResolver.getMasterSyncAutomatically()
                 }
