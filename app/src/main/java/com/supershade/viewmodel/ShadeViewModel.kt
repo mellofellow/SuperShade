@@ -903,12 +903,16 @@ class ShadeViewModel(
                 }
                 audioRepo?.setStreamVolume(AudioManager.STREAM_MUSIC, 0)
             }
-            tileRepo.setVolumeMutedByShade(true)
+            val nowMuted = (am?.getStreamVolume(AudioManager.STREAM_MUSIC) ?: 0) == 0 &&
+                am?.ringerMode != AudioManager.RINGER_MODE_NORMAL
+            tileRepo.setVolumeMutedByShade(nowMuted || muteMediaWithDndPref)
         } else if (prevDnd == true && !nowDnd) {
-            _volumeRestorePrompt.value = VolumeRestorePrompt(
-                reason = "dnd_off",
-                canRestoreMedia = savedPreDndMusicVol != null,
-            )
+            if (tileRepo.volumeMutedByShade.value || savedPreDndMusicVol != null) {
+                _volumeRestorePrompt.value = VolumeRestorePrompt(
+                    reason = "dnd_off",
+                    canRestoreMedia = savedPreDndMusicVol != null,
+                )
+            }
         }
     }
 
