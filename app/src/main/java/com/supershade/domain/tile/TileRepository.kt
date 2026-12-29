@@ -67,6 +67,13 @@ class TileRepository(
     val volumeMutedByShade: StateFlow<Boolean> = _volumeMutedByShade.asStateFlow()
     @Volatile private var drivingActive = false
 
+    enum class VolumeVisualState {
+        SPEAKER_UNLIT,
+        SPEAKER_LIT,
+        MUTE_UNLIT,
+        MUTE_LIT,
+    }
+    
     init {
         // Track torch state without polling so the flashlight tile stays accurate
         try {
@@ -166,6 +173,41 @@ class TileRepository(
         if (!musicMuted || !ringerMuted) {
             _volumeMutedByShade.value = false
         }
+    }
+
+    fun computeVolumeVisualState(): VolumeVisualState {
+        val am = context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
+            ?: return VolumeVisualState.SPEAKER_UNLIT
+        val nm = context.getSystemService(NotificationManager::class.java)
+
+        val musicVol = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
+        val ringVol = am.getStreamVolume(android.media.AudioManager.STREAM_RING)
+        val alarmVol = am.getStreamVolume(android.media.AudioManager.STREAM_ALARM)
+        val notifVol = try {
+            am.getStreamVolume(android.media.AudioManager.STREAM_NOTIFICATION)
+        } catch (_: Exception) { ringVol }
+        val ringerNormal = am.ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL
+        val inCall = am.mode == android.media.AudioManager.MODE_IN_CALL ||
+            am.mode == android.media.AudioManager.MODE_IN_COMMUNICATION
+        val dndActive = (nm?.currentInterruptionFilter ?: NotificationManager.INTERRUPTION_FILTER_ALL) !=
+            NotificationManager.INTERRUPTION_FILTER_ALL
+
+        val allOff = musicVol == 0 && ringVol == 0 && alarmVol == 0 && notifVol == 0 && !ringerNormal && !inCall
+        if (_volumeMutedByShade.value || allOff) {
+            return VolumeVisualState.MUTE_LIT
+        }
+
+        val ringerAndCallsOnly = (ringerNormal || inCall) && musicVol == 0 && notifVol == 0
+        if (ringerAndCallsOnly && !drivingActive) {
+            return VolumeVisualState.SPEAKER_LIT
+        }
+
+        val ringerOrAlertsOff = !ringerNormal || ringVol == 0 || notifVol == 0 || drivingActive || dndActive
+        if (ringerOrAlertsOff) {
+            return VolumeVisualState.MUTE_UNLIT
+        }
+
+        return VolumeVisualState.SPEAKER_UNLIT
     }
 
     private suspend fun refreshHotspotStateFromPrivileged() {
@@ -487,14 +529,13 @@ class TileRepository(
                     am?.ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL
                 }
                 key.contains("volume") -> {
-                    val am = context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
-                    val musicMuted = (am?.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) ?: 0) == 0
-                    val ringerMuted = am?.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL
-                    if (drivingActive) {
-                        !_volumeMutedByShade.value
-                    } else {
-                        !(musicMuted && ringerMuted)
-                    }                }
+                    when (computeVolumeVisualState()) {
+                        VolumeVisualState.SPEAKER_LIT,
+                        VolumeVisualState.MUTE_LIT -> true
+                        VolumeVisualState.SPEAKER_UNLIT,
+                        VolumeVisualState.MUTE_UNLIT -> false
+                    }
+                }
                 key.contains("sync") -> {
                     android.content.ContentResolver.getMasterSyncAutomatically()
                 }
