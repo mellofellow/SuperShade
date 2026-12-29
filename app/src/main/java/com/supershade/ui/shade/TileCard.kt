@@ -549,7 +549,12 @@ fun tileIcon(id: String, isActive: Boolean, subtitle: String?): ImageVector {
         key.contains("sensor") || key.contains("sidegesturepad") || key.contains("sgp") || key.contains("onehand") || key.contains("gesture") -> Icons.Default.PanTool
         key.contains("vibrate") || key.contains("vibration") -> Icons.Default.Vibration
         key.contains("mute") || key.contains("sound") || key.contains("volume") -> {
-            if (isActive || subtitle?.contains("Vibrate", ignoreCase = true) == true)
+            val sub = subtitle.orEmpty()
+            val isMutedSubtitle = sub.contains("vibrate", ignoreCase = true) ||
+                sub.contains("mute", ignoreCase = true) ||
+                sub.contains("silent", ignoreCase = true) ||
+                sub.startsWith("0%")
+            if (isMutedSubtitle)
                 Icons.AutoMirrored.Filled.VolumeOff
             else
                 Icons.AutoMirrored.Filled.VolumeUp
