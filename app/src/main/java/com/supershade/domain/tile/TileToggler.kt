@@ -186,7 +186,7 @@ class TileToggler(
                     } else if (!mutedByShade) {
                         tileRepo?.setVolumeMutedByShade(true)
                     } else {
-                        Do not collapse the shade here; ShadeViewModel handles the in-shade restore dialog
+                        // Do not collapse the shade here; ShadeViewModel handles the in-shade restore dialog
                         tileRepo?.setVolumeMutedByShade(true)
                     }
                 }
