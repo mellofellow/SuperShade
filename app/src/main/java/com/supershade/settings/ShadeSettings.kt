@@ -257,6 +257,7 @@ class ShadeSettings(private val context: Context) {
         private val APP_CATEGORY_OVERRIDES_KEY = stringPreferencesKey("app_category_overrides")
         private val DAY_START_HOUR_KEY = intPreferencesKey("day_start_hour")
         private val NIGHT_START_HOUR_KEY = intPreferencesKey("night_start_hour")
+        private val MUTE_MEDIA_WITH_DND_KEY = booleanPreferencesKey("mute_media_with_dnd")
     }
 
     val backdropTheme: Flow<BackdropTheme> = context.dataStore.data.map { prefs ->
@@ -706,6 +707,15 @@ class ShadeSettings(private val context: Context) {
     suspend fun clearAppCategoryOverrides() {
         context.dataStore.edit { prefs ->
             prefs.remove(APP_CATEGORY_OVERRIDES_KEY)
+        }
+    }
+    val muteMediaWithDnd: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[MUTE_MEDIA_WITH_DND_KEY] ?: false
+    }
+
+    suspend fun setMuteMediaWithDnd(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[MUTE_MEDIA_WITH_DND_KEY] = enabled
         }
     }
 }
