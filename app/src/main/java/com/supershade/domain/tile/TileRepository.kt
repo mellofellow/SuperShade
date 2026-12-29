@@ -213,7 +213,6 @@ class TileRepository(
         refreshHotspotStateFromPrivileged()
         refreshConnectedSsid()
         val userConfigured = try { settings?.enabledTiles?.first() ?: emptyList() } catch (_: Exception) { emptyList() }
-        android.util.Log.d("SuperShade", "enabledTiles=$userConfigured")
         val tokens = if (userConfigured.size >= 6) {
             userConfigured
         } else {
@@ -222,12 +221,7 @@ class TileRepository(
             val base = (userConfigured + systemTokens).distinct()
             if (base.size >= 8) base else (base + DEFAULT_TILES).distinct()
         }
-        val finalTokens = if (tokens.none { canonicalTileId(it) == "driving" }) {
-            tokens + "driving"
-        } else {
-            tokens
-        }
-        _tiles.value = finalTokens.map { token ->
+        _tiles.value = tokens.map { token ->
             val id = componentToId[token] ?: token
             val canonical = canonicalTileId(id)
             val known = KNOWN_TILES[id] ?: KNOWN_TILES[canonical]
