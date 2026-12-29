@@ -216,7 +216,12 @@ class TileRepository(
             val base = (userConfigured + systemTokens).distinct()
             if (base.size >= 8) base else (base + DEFAULT_TILES).distinct()
         }
-        _tiles.value = tokens.map { token ->
+        val finalTokens = if (tokens.none { canonicalTileId(it) == "driving" }) {
+            tokens + "driving"
+        } else {
+            tokens
+        }
+        _tiles.value = finalTokens.map { token ->
             val id = componentToId[token] ?: token
             val canonical = canonicalTileId(id)
             val known = KNOWN_TILES[id] ?: KNOWN_TILES[canonical]
