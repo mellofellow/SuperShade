@@ -475,7 +475,7 @@ class TileRepository(
                     val am = context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
                     val musicMuted = (am?.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) ?: 0) == 0
                     val ringerMuted = am?.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL
-                    !(musicMuted && ringerMuted)
+                    _volumeMutedByShade.value || !(musicMuted && ringerMuted)
                 }
                 key.contains("sync") -> {
                     android.content.ContentResolver.getMasterSyncAutomatically()
