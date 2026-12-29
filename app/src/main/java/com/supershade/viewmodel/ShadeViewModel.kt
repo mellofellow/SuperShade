@@ -431,7 +431,7 @@ class ShadeViewModel(
                 )
             }
             isDrivingActive = true
-            tileRepo.setTileActiveOptimistic(tile.id, true)
+            tileRepo.setDrivingActive(true)
 
             // Keep media non-zero for Waze/Maps/music; silence ringer/alerts (Garmin watch HFP stays on BT)
             if (currentMusic == 0) {
@@ -450,7 +450,7 @@ class ShadeViewModel(
             val snap = preDrivingSnapshot
             preDrivingSnapshot = null
             isDrivingActive = false
-            tileRepo.setTileActiveOptimistic(tile.id, false)
+            tileRepo.setDrivingActive(false)
 
             if (snap != null) {
                 audioRepo?.setRingerMode(snap.ringerMode)
@@ -620,6 +620,9 @@ class ShadeViewModel(
                 }
             }
             id.contains("mute") || id.contains("sound") || id.contains("volume") -> {
+                openSoundModeDetail()
+            }
+            id.contains("driving") || id.contains("drive") -> {
                 openSoundModeDetail()
             }
             id.contains("dnd") || id.contains("donotdisturb") -> {
