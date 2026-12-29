@@ -980,6 +980,8 @@ class ShadeViewModel(
             }
             if (muteMediaWithDndPref) {
                 tileRepo.setVolumeMutedByShade(true)
+                } else {
+                tileRepo.setVolumeMutedByShade(false)
             }
         } else if (prevDnd == true && !nowDnd) {
             if (tileRepo.volumeMutedByShade.value || savedPreDndMusicVol != null) {
