@@ -75,6 +75,7 @@ fun PixelTilePill(
     isDragging: Boolean = false,
     showLabel: Boolean = true,
     circleSize: androidx.compose.ui.unit.Dp = 50.dp,
+    isMutedStrikethrough: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -283,6 +284,20 @@ fun PixelTilePill(
                                 rotationZ = iconRotation
                             },
                     )
+                }
+                if (isMutedStrikethrough && tile.id.lowercase().contains("volume")) {
+                    androidx.compose.foundation.Canvas(
+                        modifier = Modifier.size(iconSize),
+                    ) {
+                        val strokeWidth = 2.dp.toPx()
+                        drawLine(
+                            color = onPillColor,
+                            start = androidx.compose.ui.geometry.Offset(size.width * 0.12f, size.height * 0.18f),
+                            end = androidx.compose.ui.geometry.Offset(size.width * 0.88f, size.height * 0.82f),
+                            strokeWidth = strokeWidth,
+                            cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                        )
+                    }
                 }
             }
 
