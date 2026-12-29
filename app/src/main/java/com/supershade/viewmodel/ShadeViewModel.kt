@@ -462,12 +462,7 @@ class ShadeViewModel(
                 if (snap.musicVol > 0) {
                     audioRepo?.setStreamVolume(AudioManager.STREAM_MUSIC, snap.musicVol)
                 }
-                if (!snap.wasDndActive && nm?.isNotificationPolicyAccessGranted == true) {
-                    try {
-                        nm.setInterruptionFilter(android.app.NotificationManager.INTERRUPTION_FILTER_ALL)
-                    } catch (_: Exception) {}
-                }
-            }
+                            }
             lastDndActive = (nm?.currentInterruptionFilter ?: android.app.NotificationManager.INTERRUPTION_FILTER_ALL) !=
                 android.app.NotificationManager.INTERRUPTION_FILTER_ALL
             tileRepo.setVolumeMutedByShade(false)
