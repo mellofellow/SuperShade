@@ -978,9 +978,9 @@ class ShadeViewModel(
                 }
                 audioRepo?.setStreamVolume(AudioManager.STREAM_MUSIC, 0)
             }
-            val nowMuted = (am?.getStreamVolume(AudioManager.STREAM_MUSIC) ?: 0) == 0 &&
-                am?.ringerMode != AudioManager.RINGER_MODE_NORMAL
-            tileRepo.setVolumeMutedByShade(nowMuted || muteMediaWithDndPref)
+            if (muteMediaWithDndPref) {
+                tileRepo.setVolumeMutedByShade(true)
+            }
         } else if (prevDnd == true && !nowDnd) {
             if (tileRepo.volumeMutedByShade.value || savedPreDndMusicVol != null) {
                 _volumeRestorePrompt.value = VolumeRestorePrompt(
