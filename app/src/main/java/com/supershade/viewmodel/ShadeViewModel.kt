@@ -320,6 +320,7 @@ class ShadeViewModel(
         mediaRepo.refresh()
         tileRepo.reload()
         syncConnectedSsid(refreshFromShell = true)
+        syncDndTransitionAndPrompt()
         notificationRepo.refresh()
         updatePositionTicker(_state.value.media)
     }
@@ -644,6 +645,7 @@ class ShadeViewModel(
         if (!newActive && nm?.isNotificationPolicyAccessGranted == true) {
             // Explicitly override active Bedtime/Sleep/Focus modes by restoring all interruptions
             nm.setInterruptionFilter(android.app.NotificationManager.INTERRUPTION_FILTER_ALL)
+            syncDndTransitionAndPrompt()
         } else {
             val dndTile = _state.value.tiles.firstOrNull { it.id.lowercase().contains("dnd") }
             if (dndTile != null) {
