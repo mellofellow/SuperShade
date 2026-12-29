@@ -73,6 +73,15 @@ class ShadeViewModel(
     private var lastDndActive: Boolean? = null
     private var muteMediaWithDndPref: Boolean = false
 
+    private data class DrivingSnapshot(
+        val musicVol: Int,
+        val ringerMode: Int,
+        val wasDndActive: Boolean,
+    )
+    private var preDrivingSnapshot: DrivingSnapshot? = null
+    private var isDrivingActive: Boolean = false
+
+
     init {
         brightnessRepo.brightness
             .onEach { b -> _state.update { it.copy(brightness = b) } }
@@ -371,6 +380,11 @@ class ShadeViewModel(
     fun toggleTile(tile: TileDefinition) {
         viewModelScope.launch {
             val id = tile.id.lowercase()
+            if (id.contains("driving") || id.contains("drive")) {
+                toggleDrivingMode(tile)
+                return@launch
+            }
+
             if (id.contains("volume")) {
                 val am = context.getSystemService(AudioManager::class.java)
                 val isInCall = am?.mode == AudioManager.MODE_IN_CALL || am?.mode == AudioManager.MODE_IN_COMMUNICATION
@@ -398,7 +412,64 @@ class ShadeViewModel(
             }
         }
     }
+    
+    private suspend fun toggleDrivingMode(tile: TileDefinition) {
+        val am = context.getSystemService(AudioManager::class.java) ?: return
+        val nm = context.getSystemService(android.app.NotificationManager::class.java)
+        val enable = !isDrivingActive
 
+        if (enable) {
+            val currentMusic = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+            val currentRinger = am.ringerMode
+            val wasDnd = (nm?.currentInterruptionFilter ?: android.app.NotificationManager.INTERRUPTION_FILTER_ALL) !=
+                android.app.NotificationManager.INTERRUPTION_FILTER_ALL
+            if (preDrivingSnapshot == null) {
+                preDrivingSnapshot = DrivingSnapshot(
+                    musicVol = currentMusic,
+                    ringerMode = currentRinger,
+                    wasDndActive = wasDnd,
+                )
+            }
+            isDrivingActive = true
+            tileRepo.setTileActiveOptimistic(tile.id, true)
+
+            // Keep media non-zero for Waze/Maps/music; silence ringer/alerts (Garmin watch HFP stays on BT)
+            if (currentMusic == 0) {
+                val fallback = (am.getStreamMaxVolume(AudioManager.STREAM_MUSIC) / 2).coerceAtLeast(1)
+                audioRepo?.setStreamVolume(AudioManager.STREAM_MUSIC, fallback)
+            }
+            audioRepo?.setRingerMode(AudioManager.RINGER_MODE_SILENT)
+            if (nm?.isNotificationPolicyAccessGranted == true && !wasDnd) {
+                try {
+                    nm.setInterruptionFilter(android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+                } catch (_: Exception) {}
+            }
+            lastDndActive = true
+            tileRepo.setVolumeMutedByShade(false)
+        } else {
+            val snap = preDrivingSnapshot
+            preDrivingSnapshot = null
+            isDrivingActive = false
+            tileRepo.setTileActiveOptimistic(tile.id, false)
+
+            if (snap != null) {
+                audioRepo?.setRingerMode(snap.ringerMode)
+                if (snap.musicVol > 0) {
+                    audioRepo?.setStreamVolume(AudioManager.STREAM_MUSIC, snap.musicVol)
+                }
+                if (!snap.wasDndActive && nm?.isNotificationPolicyAccessGranted == true) {
+                    try {
+                        nm.setInterruptionFilter(android.app.NotificationManager.INTERRUPTION_FILTER_ALL)
+                    } catch (_: Exception) {}
+                }
+            }
+            lastDndActive = (nm?.currentInterruptionFilter ?: android.app.NotificationManager.INTERRUPTION_FILTER_ALL) !=
+                android.app.NotificationManager.INTERRUPTION_FILTER_ALL
+            tileRepo.setVolumeMutedByShade(false)
+        }
+    }
+
+    
     fun moveTile(fromIndex: Int, toIndex: Int) {
         val currentTiles = _state.value.tiles.toMutableList()
         if (fromIndex in currentTiles.indices && toIndex in currentTiles.indices && fromIndex != toIndex) {
