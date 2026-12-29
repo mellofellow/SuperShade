@@ -176,12 +176,14 @@ class TileToggler(
                     val mutedByShade = tileRepo?.volumeMutedByShade?.value == true
 
                     if (!alreadyMuted) {
-                        audioRepo?.muteMediaAndRinger() ?: run {
-                            try {
-                                am?.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, 0, 0)
-                                am?.ringerMode = android.media.AudioManager.RINGER_MODE_SILENT
-                            } catch (_: Exception) {}
-                        }
+                        try {
+                            am?.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, 0, 0)
+                            if (am?.ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL) {
+                                am.ringerMode = android.media.AudioManager.RINGER_MODE_VIBRATE
+                            }
+                        } catch (_: Exception) {
+                            audioRepo?.muteMediaAndRinger()
+                        }                        
                         tileRepo?.setVolumeMutedByShade(true)
                     } else if (!mutedByShade) {
                         tileRepo?.setVolumeMutedByShade(true)
