@@ -207,6 +207,7 @@ class TileRepository(
         refreshHotspotStateFromPrivileged()
         refreshConnectedSsid()
         val userConfigured = try { settings?.enabledTiles?.first() ?: emptyList() } catch (_: Exception) { emptyList() }
+        android.util.Log.d("SuperShade", "enabledTiles=$userConfigured")
         val tokens = if (userConfigured.size >= 6) {
             userConfigured
         } else {
