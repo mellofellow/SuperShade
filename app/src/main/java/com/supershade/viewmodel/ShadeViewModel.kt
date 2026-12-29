@@ -395,6 +395,7 @@ class ShadeViewModel(
                         reason = "volume_tap",
                         canRestoreMedia = savedPreDndMusicVol != null,
                     )
+                    tileRepo.refreshActiveStates()
                     return@launch
                 }
             }
