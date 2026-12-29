@@ -41,7 +41,7 @@ val TILE_SETTINGS_ACTIONS: Map<String, String> = mapOf(
     "sync"         to Settings.ACTION_SYNC_SETTINGS,
     "datasaver"    to Settings.ACTION_DATA_ROAMING_SETTINGS,
     "onehanded"    to Settings.ACTION_ACCESSIBILITY_SETTINGS,
-    "driving"      "android.settings.ZEN_MODE_SETTINGS",
+    "driving"      to "android.settings.ZEN_MODE_SETTINGS",
 )
 
 val DEFAULT_TILES: List<String> = listOf(
