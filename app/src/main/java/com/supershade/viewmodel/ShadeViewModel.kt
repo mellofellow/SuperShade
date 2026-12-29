@@ -58,8 +58,20 @@ class ShadeViewModel(
     private val _connectedSsid = MutableStateFlow<String?>(null)
     val connectedSsid: StateFlow<String?> = _connectedSsid.asStateFlow()
 
+    data class VolumeRestorePrompt(
+        val reason: String, // "dnd_off" | "volume_tap"
+        val canRestoreMedia: Boolean,
+    )
+    private val _volumeRestorePrompt = MutableStateFlow<VolumeRestorePrompt?>(null)
+    val volumeRestorePrompt: StateFlow<VolumeRestorePrompt?> = _volumeRestorePrompt.asStateFlow()
+
     private var positionTickerJob: Job? = null
     private var brightnessJob: Job? = null
+
+    private var savedPreDndMusicVol: Int? = null
+    private var savedPreDndRingerMode: Int? = null
+    private var lastDndActive: Boolean? = null
+    private var muteMediaWithDndPref: Boolean = false
 
     init {
         brightnessRepo.brightness
@@ -268,7 +280,11 @@ class ShadeViewModel(
                 notificationRepo.updateClassificationConfig(_state.value.classificationMode, overrides)
             }
             .launchIn(viewModelScope)
-    }
+            
+        settings.muteMediaWithDnd
+            .onEach { muteMediaWithDndPref = it }
+            .launchIn(viewModelScope)
+        }
 
     private fun updatePositionTicker(media: MediaState?) {
         if (media == null || !media.isPlaying || media.duration <= 0 || !_state.value.isOpen) {
@@ -353,8 +369,25 @@ class ShadeViewModel(
 
     fun toggleTile(tile: TileDefinition) {
         viewModelScope.launch {
-            tileToggler.toggle(tile)
             val id = tile.id.lowercase()
+            if (id.contains("volume")) {
+                val am = context.getSystemService(AudioManager::class.java)
+                val isInCall = am?.mode == AudioManager.MODE_IN_CALL || am?.mode == AudioManager.MODE_IN_COMMUNICATION
+                val muted = tileRepo.volumeMutedByShade.value ||
+                    (am?.ringerMode == AudioManager.RINGER_MODE_SILENT && !isInCall)
+                if (muted) {
+                    _volumeRestorePrompt.value = VolumeRestorePrompt(
+                        reason = "volume_tap",
+                        canRestoreMedia = savedPreDndMusicVol != null,
+                    )
+                    return@launch
+                }
+            }
+
+            tileToggler.toggle(tile)
+            if (id.contains("dnd") || id.contains("donotdisturb")) {
+                syncDndTransitionAndPrompt()
+            }
             if (id.contains("hotspot") || id.contains("tether")) {
                 kotlinx.coroutines.delay(700L)
                 tileRepo.reload()
@@ -824,6 +857,57 @@ class ShadeViewModel(
 
     fun setMusicVolume(value: Int) {
         audioRepo?.setMusicVolume(value)
+    }
+
+    
+    fun dismissVolumeRestorePrompt() {
+        _volumeRestorePrompt.value = null
+    }
+
+    fun restoreVolumeFromPrompt(includeMedia: Boolean) {
+        val am = context.getSystemService(AudioManager::class.java)
+        val targetRinger = savedPreDndRingerMode ?: AudioManager.RINGER_MODE_NORMAL
+        audioRepo?.setRingerMode(targetRinger)
+        if (includeMedia) {
+            val vol = savedPreDndMusicVol ?: (am?.getStreamMaxVolume(AudioManager.STREAM_MUSIC)?.div(2) ?: 7)
+            audioRepo?.setStreamVolume(AudioManager.STREAM_MUSIC, vol)
+        }
+        savedPreDndMusicVol = null
+        savedPreDndRingerMode = null
+        tileRepo.setVolumeMutedByShade(false)
+        _volumeRestorePrompt.value = null
+    }
+
+    fun setMuteMediaWithDnd(enabled: Boolean) {
+        viewModelScope.launch { settings.setMuteMediaWithDnd(enabled) }
+    }
+
+    private fun syncDndTransitionAndPrompt() {
+        val nm = context.getSystemService(android.app.NotificationManager::class.java)
+        val am = context.getSystemService(AudioManager::class.java)
+        val nowDnd = (nm?.currentInterruptionFilter ?: android.app.NotificationManager.INTERRUPTION_FILTER_ALL) !=
+            android.app.NotificationManager.INTERRUPTION_FILTER_ALL
+        val prevDnd = lastDndActive
+        lastDndActive = nowDnd
+
+        val inCall = am?.mode == AudioManager.MODE_IN_CALL || am?.mode == AudioManager.MODE_IN_COMMUNICATION
+        if (prevDnd != true && nowDnd) {
+            if (savedPreDndRingerMode == null) {
+                savedPreDndRingerMode = am?.ringerMode
+            }
+            if (muteMediaWithDndPref && !inCall) {
+                if (savedPreDndMusicVol == null) {
+                    savedPreDndMusicVol = am?.getStreamVolume(AudioManager.STREAM_MUSIC)
+                }
+                audioRepo?.setStreamVolume(AudioManager.STREAM_MUSIC, 0)
+            }
+            tileRepo.setVolumeMutedByShade(true)
+        } else if (prevDnd == true && !nowDnd) {
+            _volumeRestorePrompt.value = VolumeRestorePrompt(
+                reason = "dnd_off",
+                canRestoreMedia = savedPreDndMusicVol != null,
+            )
+        }
     }
 
     fun cycleRingerMode(): Int {
