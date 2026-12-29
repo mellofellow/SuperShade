@@ -388,7 +388,7 @@ class TileToggler(
         } finally {
             if (!skipPostToggleRefresh) {
                 // Confirm actual hardware state after driver applies change
-                val settleMs = if (id.contains("hotspot")) 1000L else 250L
+                val settleMs = if (id.contains("hotspot") || id.contains("tether")) 1500L else 250L
                 delay(settleMs)
                 tileRepo?.refreshActiveStates()
             }
