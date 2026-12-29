@@ -402,6 +402,7 @@ class ShadeViewModel(
 
             tileToggler.toggle(tile)
             if (id.contains("dnd") || id.contains("donotdisturb")) {
+                tileRepo.setVolumeMutedByShade(false)
                 syncDndTransitionAndPrompt()
             }
             if (id.contains("hotspot") || id.contains("tether")) {
