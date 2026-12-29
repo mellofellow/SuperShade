@@ -385,6 +385,13 @@ class TileRepository(
                         else -> null
                     }
                 }
+                // Inside queryTileSubtitle(id: String) — e.g. right after key.contains("dnd") -> { ... }
+                key.contains("driving") -> {
+                    val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                    val dndActive = (nm?.currentInterruptionFilter ?: NotificationManager.INTERRUPTION_FILTER_ALL) !=
+                        NotificationManager.INTERRUPTION_FILTER_ALL
+                    if (dndActive) "Active" else null
+                }
                 key.contains("alarm") -> {
                     val am = context.getSystemService(AlarmManager::class.java)
                     val next = am?.nextAlarmClock
@@ -441,6 +448,12 @@ class TileRepository(
                 key.contains("dnd") || key.contains("donotdisturb") -> {
                     val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
                     (nm?.currentInterruptionFilter ?: NotificationManager.INTERRUPTION_FILTER_ALL) != NotificationManager.INTERRUPTION_FILTER_ALL
+                }
+                // Inside queryTileActiveState(id: String) — e.g. right after key.contains("dnd") || key.contains("donotdisturb") -> { ... }
+                key.contains("driving") -> {
+                    val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                    (nm?.currentInterruptionFilter ?: NotificationManager.INTERRUPTION_FILTER_ALL) !=
+                        NotificationManager.INTERRUPTION_FILTER_ALL
                 }
                 key.contains("battery") || key.contains("batterymode") -> {
                     val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
