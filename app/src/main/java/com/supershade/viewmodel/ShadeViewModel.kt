@@ -374,9 +374,9 @@ class ShadeViewModel(
             if (id.contains("volume")) {
                 val am = context.getSystemService(AudioManager::class.java)
                 val isInCall = am?.mode == AudioManager.MODE_IN_CALL || am?.mode == AudioManager.MODE_IN_COMMUNICATION
-                val muted = tileRepo.volumeMutedByShade.value ||
-                    (am?.ringerMode == AudioManager.RINGER_MODE_SILENT && !isInCall)
-                if (muted) {
+                val musicMuted = (am?.getStreamVolume(AudioManager.STREAM_MUSIC) ?: 0) == 0
+                val ringerMuted = am?.ringerMode != AudioManager.RINGER_MODE_NORMAL
+                if (!isInCall && (tileRepo.volumeMutedByShade.value || (musicMuted && ringerMuted))) {
                     _volumeRestorePrompt.value = VolumeRestorePrompt(
                         reason = "volume_tap",
                         canRestoreMedia = savedPreDndMusicVol != null,
