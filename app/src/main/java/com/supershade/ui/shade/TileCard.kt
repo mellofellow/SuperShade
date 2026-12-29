@@ -123,6 +123,8 @@ import com.supershade.domain.tile.TileDefinition
 import com.supershade.settings.TileShape
 import com.supershade.settings.TileSize
 import com.supershade.ui.theme.ShadeTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DirectionsCar
 
 @Composable
 fun TileCard(
@@ -512,6 +514,7 @@ fun tileIcon(id: String, isActive: Boolean, subtitle: String?): ImageVector {
     val key = id.lowercase()
     return when {
         key.contains("wifi") || key.contains("internet") -> Icons.Default.Wifi
+        key.contains("driving") || key.contains("drive") -> Icons.Default.DirectionsCar
         key.contains("bt") || key.contains("bluetooth")  -> Icons.Default.Bluetooth
         key.contains("airplane")                        -> Icons.Default.AirplanemodeActive
         key.contains("hotspot") || key.contains("tether") -> Icons.Default.WifiTethering
