@@ -63,6 +63,8 @@ class TileRepository(
     @Volatile private var hotspotActive = false
     @Volatile var connectedSsid: String? = null
         private set
+    private val _volumeMutedByShade = MutableStateFlow(false)
+    val volumeMutedByShade: StateFlow<Boolean> = _volumeMutedByShade.asStateFlow()
 
     init {
         // Track torch state without polling so the flashlight tile stays accurate
@@ -92,6 +94,7 @@ class TileRepository(
                 addAction(android.media.AudioManager.RINGER_MODE_CHANGED_ACTION)
                 addAction("android.media.VOLUME_CHANGED_ACTION")
                 addAction(NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED)
+                addAction("android.media.STREAM_MUTE_CHANGED_ACTION")
             }
             val receiver = object : android.content.BroadcastReceiver() {
                 override fun onReceive(c: Context?, intent: android.content.Intent?) {
@@ -143,6 +146,21 @@ class TileRepository(
         scope.launch { updateActiveStates() }
     }
 
+    fun setVolumeMutedByShade(muted: Boolean) {
+        _volumeMutedByShade.value = muted
+        refreshActiveStates()
+    }
+
+    private fun reconcileVolumeMuteOverride() {
+        if (!_volumeMutedByShade.value) return
+        val am = context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager ?: return
+        val musicMuted = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) == 0
+        val ringerMuted = am.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL
+        if (!musicMuted || !ringerMuted) {
+            _volumeMutedByShade.value = false
+        }
+    }
+
     private suspend fun refreshHotspotStateFromPrivileged() {
         if (!governor.canRunPrivileged) return
         try {
@@ -175,6 +193,7 @@ class TileRepository(
         scope.launch {
             refreshHotspotStateFromPrivileged()
             refreshConnectedSsid()
+            reconcileVolumeMuteOverride()
             _tiles.value = _tiles.value.map { tile ->
                 tile.copy(
                     isActive = queryTileActiveState(tile.id),
@@ -451,6 +470,12 @@ class TileRepository(
                 key.contains("mute") || key.contains("sound") -> {
                     val am = context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
                     am?.ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL
+                }
+                key.contains("volume") -> {
+                    val am = context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
+                    val musicMuted = (am?.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) ?: 0) == 0
+                    val ringerMuted = am?.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL
+                    !(musicMuted && ringerMuted)
                 }
                 key.contains("sync") -> {
                     android.content.ContentResolver.getMasterSyncAutomatically()
