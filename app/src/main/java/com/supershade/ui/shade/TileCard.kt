@@ -123,7 +123,6 @@ import com.supershade.domain.tile.TileDefinition
 import com.supershade.settings.TileShape
 import com.supershade.settings.TileSize
 import com.supershade.ui.theme.ShadeTheme
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DirectionsCar
 
 @Composable
