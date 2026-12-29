@@ -168,14 +168,33 @@ class TileToggler(
 
                 // Volume: native Floating Volume Panel
                 id.contains("volume") -> {
-                    collapseShade()
-                    delay(150L)
-                    try {
-                        val panelIntent = Intent(Settings.Panel.ACTION_VOLUME)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        context.startActivity(panelIntent)
-                    } catch (_: Exception) {
-                        openSettings(tile)
+                    skipPostToggleRefresh = true
+                    val am = context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
+                    val musicMuted = (am?.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) ?: 0) == 0
+                    val ringerMuted = am?.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL
+                    val alreadyMuted = musicMuted && ringerMuted
+                    val mutedByShade = tileRepo?.volumeMutedByShade?.value == true
+
+                    if (!alreadyMuted) {
+                        audioRepo?.muteMediaAndRinger() ?: run {
+                            try {
+                                am?.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, 0, 0)
+                                am?.ringerMode = android.media.AudioManager.RINGER_MODE_SILENT
+                            } catch (_: Exception) {}
+                        }
+                        tileRepo?.setVolumeMutedByShade(true)
+                    } else if (!mutedByShade) {
+                        tileRepo?.setVolumeMutedByShade(true)
+                    } else {
+                        collapseShade()
+                        delay(150L)
+                        try {
+                            val panelIntent = Intent(Settings.Panel.ACTION_VOLUME)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            context.startActivity(panelIntent)
+                        } catch (_: Exception) {
+                            openSettings(tile)
+                        }
                     }
                 }
 
