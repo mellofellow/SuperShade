@@ -214,11 +214,12 @@ class TileRepository(
     private suspend fun refreshHotspotStateFromPrivileged() {
         if (!governor.canRunPrivileged) return
         try {
-            val raw = governor.runShell("dumpsys", "tethering")
-            val out = raw?.toString()?.lowercase().orEmpty()
             hotspotActive =
-                (out.contains("tethered: [") && out.contains("wifi")) ||
+            out.contains("tethered: [wifi") ||
+                (out.contains("tethered:") && out.contains("wlan")) ||
                 out.contains("wifiapstate: 13") ||
+                out.contains("wifi_ap_state_enabled") ||
+                out.contains("softap") && out.contains("enabled") ||
                 (out.contains("local_only") && out.contains("ap"))
         } catch (_: Exception) {
             // Preserve last known state if dumpsys is unavailable
