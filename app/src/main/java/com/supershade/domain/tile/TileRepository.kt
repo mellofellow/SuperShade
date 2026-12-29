@@ -155,6 +155,7 @@ class TileRepository(
     fun setDrivingActive(active: Boolean) {
         drivingActive = active
         setTileActiveOptimistic("driving", active)
+        refreshActiveStates()
     }
 
     private fun reconcileVolumeMuteOverride() {
@@ -486,10 +487,14 @@ class TileRepository(
                     am?.ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL
                 }
                 key.contains("volume") -> {
-                    val am = context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
-                    val musicMuted = (am?.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) ?: 0) == 0
-                    val ringerMuted = am?.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL
-                    _volumeMutedByShade.value || !(musicMuted && ringerMuted)
+                    if (drivingActive && !_volumeMutedByShade.value) {
+                        true
+                    } else {
+                        val am = context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
+                        val musicMuted = (am?.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) ?: 0) == 0
+                        val ringerMuted = am?.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL
+                        !(musicMuted && ringerMuted)
+                    }
                 }
                 key.contains("sync") -> {
                     android.content.ContentResolver.getMasterSyncAutomatically()
