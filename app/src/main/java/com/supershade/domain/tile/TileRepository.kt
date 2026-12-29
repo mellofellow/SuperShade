@@ -192,13 +192,14 @@ class TileRepository(
         val dndActive = (nm?.currentInterruptionFilter ?: NotificationManager.INTERRUPTION_FILTER_ALL) !=
             NotificationManager.INTERRUPTION_FILTER_ALL
 
-        val allOff = musicVol == 0 && ringVol == 0 && alarmVol == 0 && notifVol == 0 && !ringerNormal && !inCall
+        val ringerSilent = am.ringerMode == android.media.AudioManager.RINGER_MODE_SILENT
+        val allOff = musicVol == 0 && ringVol == 0 && alarmVol == 0 && notifVol == 0 && ringerSilent && !inCall
         if (_volumeMutedByShade.value || allOff) {
             return VolumeVisualState.MUTE_LIT
         }
 
-        val ringerAndCallsOnly = (ringerNormal || inCall) && musicVol == 0 && notifVol == 0
-        if (ringerAndCallsOnly && !drivingActive) {
+        val ringerAndCallsOnly = (ringerNormal || inCall) && musicVol == 0
+        if (ringerAndCallsOnly && !drivingActive && !dndActive) {
             return VolumeVisualState.SPEAKER_LIT
         }
 
