@@ -65,6 +65,7 @@ class TileRepository(
         private set
     private val _volumeMutedByShade = MutableStateFlow(false)
     val volumeMutedByShade: StateFlow<Boolean> = _volumeMutedByShade.asStateFlow()
+    @Volatile private var drivingActive = false
 
     init {
         // Track torch state without polling so the flashlight tile stays accurate
@@ -149,6 +150,11 @@ class TileRepository(
     fun setVolumeMutedByShade(muted: Boolean) {
         _volumeMutedByShade.value = muted
         refreshActiveStates()
+    }
+    
+    fun setDrivingActive(active: Boolean) {
+        drivingActive = active
+        setTileActiveOptimistic("driving", active)
     }
 
     private fun reconcileVolumeMuteOverride() {
@@ -393,10 +399,7 @@ class TileRepository(
                 }
                 // Inside queryTileSubtitle(id: String) — e.g. right after key.contains("dnd") -> { ... }
                 key.contains("driving") -> {
-                    val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-                    val dndActive = (nm?.currentInterruptionFilter ?: NotificationManager.INTERRUPTION_FILTER_ALL) !=
-                        NotificationManager.INTERRUPTION_FILTER_ALL
-                    if (dndActive) "Active" else null
+                    if (drivingActive) "On" else "Off"
                 }
                 key.contains("alarm") -> {
                     val am = context.getSystemService(AlarmManager::class.java)
@@ -457,9 +460,7 @@ class TileRepository(
                 }
                 // Inside queryTileActiveState(id: String) — e.g. right after key.contains("dnd") || key.contains("donotdisturb") -> { ... }
                 key.contains("driving") -> {
-                    val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-                    (nm?.currentInterruptionFilter ?: NotificationManager.INTERRUPTION_FILTER_ALL) !=
-                        NotificationManager.INTERRUPTION_FILTER_ALL
+                    drivingActive
                 }
                 key.contains("battery") || key.contains("batterymode") -> {
                     val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
