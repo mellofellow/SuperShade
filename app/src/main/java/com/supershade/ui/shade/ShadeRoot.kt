@@ -137,6 +137,7 @@ fun ShadeRoot(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val connectedSsid by viewModel.connectedSsid.collectAsStateWithLifecycle()
+    val volumePrompt by viewModel.volumeRestorePrompt.collectAsStateWithLifecycle()
     var isEditingTiles by remember { mutableStateOf(false) }
     val isQsExpanded = state.isQsExpanded || isEditingTiles
     var mediaCollapsed by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
@@ -1462,6 +1463,34 @@ fun ShadeRoot(
                 snoozedRecords = state.snoozedRecords,
                 onUnsnooze = { viewModel.unsnoozeNotification(it) },
             )
+
+            volumePrompt?.let { prompt ->
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { viewModel.dismissVolumeRestorePrompt() },
+                    title = {
+                        Text(
+                            if (prompt.reason == "dnd_off") "Do Not Disturb is off"
+                            else "Restore volume?"
+                        )
+                    },
+                    text = {
+                        Text(
+                            if (prompt.reason == "dnd_off") "Restore ringer and media volume, or keep muted."
+                            else "Volume is currently muted. Restore sound or leave it muted."
+                        )
+                    },
+                    confirmButton = {
+                        androidx.compose.material3.TextButton(
+                            onClick = { viewModel.restoreVolumeFromPrompt(includeMedia = prompt.canRestoreMedia) }
+                        ) { Text("Restore") }
+                    },
+                    dismissButton = {
+                        androidx.compose.material3.TextButton(
+                            onClick = { viewModel.dismissVolumeRestorePrompt() }
+                        ) { Text("Keep muted") }
+                    },
+                )
+            }
         }
     }
 }
