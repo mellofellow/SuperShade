@@ -111,6 +111,7 @@ val CANONICAL_TILES: List<String> = listOf(
     "caffeinate",
     "powermenu",
     "screenshot",
+    "driving",
 )
 
 /**
