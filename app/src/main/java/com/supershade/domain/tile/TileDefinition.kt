@@ -41,6 +41,7 @@ val TILE_SETTINGS_ACTIONS: Map<String, String> = mapOf(
     "sync"         to Settings.ACTION_SYNC_SETTINGS,
     "datasaver"    to Settings.ACTION_DATA_ROAMING_SETTINGS,
     "onehanded"    to Settings.ACTION_ACCESSIBILITY_SETTINGS,
+    "driving"      to Settings.ACTION_ZEN_MODE_SETTINGS,
 )
 
 val DEFAULT_TILES: List<String> = listOf(
@@ -56,6 +57,7 @@ val DEFAULT_TILES: List<String> = listOf(
     "airplane",
     "nfc",
     "hotspot",
+    "driving",
 )
 
 /**
@@ -205,6 +207,7 @@ val KNOWN_TILES: Map<String, Pair<String, TileCapability>> = mapOf(
     "mute"               to ("Sound"             to TileCapability.FULL_TOGGLE),
     "SoundMode"          to ("Sound"             to TileCapability.FULL_TOGGLE),
     "volume"             to ("Volume"            to TileCapability.SETTINGS_INTENT),
+    "driving"            to ("Driving"           to TileCapability.FULL_TOGGLE),
     // Power & Device
     "battery"            to ("Battery Saver"     to TileCapability.FULL_TOGGLE),
     "BatteryMode"        to ("Battery Saver"     to TileCapability.FULL_TOGGLE),
