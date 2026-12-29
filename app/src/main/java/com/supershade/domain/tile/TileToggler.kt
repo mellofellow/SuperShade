@@ -186,15 +186,8 @@ class TileToggler(
                     } else if (!mutedByShade) {
                         tileRepo?.setVolumeMutedByShade(true)
                     } else {
-                        collapseShade()
-                        delay(150L)
-                        try {
-                            val panelIntent = Intent(Settings.Panel.ACTION_VOLUME)
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            context.startActivity(panelIntent)
-                        } catch (_: Exception) {
-                            openSettings(tile)
-                        }
+                        Do not collapse the shade here; ShadeViewModel handles the in-shade restore dialog
+                        tileRepo?.setVolumeMutedByShade(true)
                     }
                 }
 
