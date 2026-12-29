@@ -749,19 +749,9 @@ class ShadeViewModel(
 
     fun toggleHotspotInDetail() {
         val currentDetail = _state.value.activeTileDetail ?: return
-        val newActive = !currentDetail.isActive
         val hotspotTile = _state.value.tiles.firstOrNull { it.id.lowercase().contains("hotspot") }
         if (hotspotTile != null) {
             toggleTile(hotspotTile)
-        }
-        _state.update { current ->
-            val detail = current.activeTileDetail ?: return@update current
-            current.copy(
-                activeTileDetail = detail.copy(
-                    isActive = newActive,
-                    subtitle = if (newActive) "Hotspot is active" else "Off"
-                )
-            )
         }
     }
 
