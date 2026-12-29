@@ -1465,31 +1465,60 @@ fun ShadeRoot(
             )
 
             volumePrompt?.let { prompt ->
-                androidx.compose.material3.AlertDialog(
-                    onDismissRequest = { viewModel.dismissVolumeRestorePrompt() },
-                    title = {
-                        Text(
-                            if (prompt.reason == "dnd_off") "Do Not Disturb is off"
-                            else "Restore volume?"
-                        )
-                    },
-                    text = {
-                        Text(
-                            if (prompt.reason == "dnd_off") "Restore ringer and media volume, or keep muted."
-                            else "Volume is currently muted. Restore sound or leave it muted."
-                        )
-                    },
-                    confirmButton = {
-                        androidx.compose.material3.TextButton(
-                            onClick = { viewModel.restoreVolumeFromPrompt(includeMedia = prompt.canRestoreMedia) }
-                        ) { Text("Restore") }
-                    },
-                    dismissButton = {
-                        androidx.compose.material3.TextButton(
-                            onClick = { viewModel.dismissVolumeRestorePrompt() }
-                        ) { Text("Keep muted") }
-                    },
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.45f))
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = { viewModel.dismissVolumeRestorePrompt() },
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        tonalElevation = 6.dp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 28.dp)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = {},
+                            ),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(24.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Text(
+                                text = if (prompt.reason == "dnd_off") "Do Not Disturb is off" else "Restore volume?",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = if (prompt.reason == "dnd_off") "Restore ringer and media volume, or keep muted." else "Volume is currently muted. Restore sound or leave it muted.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                            ) {
+                                androidx.compose.material3.TextButton(
+                                    onClick = { viewModel.dismissVolumeRestorePrompt() }
+                                ) { Text("Keep muted") }
+                                androidx.compose.material3.TextButton(
+                                    onClick = { viewModel.restoreVolumeFromPrompt(includeMedia = prompt.canRestoreMedia) }
+                                ) { Text("Restore") }
+                            }
+                        }
+                    }
+                }                
+                
+                
             }
         }
     }
