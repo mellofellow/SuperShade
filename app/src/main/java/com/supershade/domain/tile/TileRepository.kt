@@ -509,7 +509,6 @@ class TileRepository(
                         else -> null
                     }
                 }
-                // Inside queryTileSubtitle(id: String) — e.g. right after key.contains("dnd") -> { ... }
                 key.contains("driving") -> {
                     if (drivingActive) "On" else "Off"
                 }
