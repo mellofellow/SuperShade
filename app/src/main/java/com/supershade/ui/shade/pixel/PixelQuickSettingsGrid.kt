@@ -62,6 +62,7 @@ import com.supershade.haptics.SuperHaptics
 import com.supershade.ui.shade.tileIcon
 import com.supershade.ui.theme.getCardBorder
 import kotlin.math.roundToInt
+import androidx.compose.ui.draw.alpha
 
 /**
  * Pixel (Material You / Expressive) Quick Settings Grid.
