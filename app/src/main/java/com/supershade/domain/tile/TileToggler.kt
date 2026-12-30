@@ -228,6 +228,7 @@ class TileToggler(
                 // Hotspot / Tethering: Shizuku privileged or native tether settings
                 id.contains("hotspot") -> {
                     skipPostToggleRefresh = true
+                    android.util.Log.i("SuperShade", "hotspot tap: id=$id isActive=${tile.isActive} newState=$newState priv=${governor.canRunPrivileged}")
                     if (newState) {
                         openTetherSettings(tile)
                     } else if (governor.canRunPrivileged) {
