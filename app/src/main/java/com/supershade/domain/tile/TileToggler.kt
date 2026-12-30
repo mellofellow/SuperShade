@@ -230,23 +230,12 @@ class TileToggler(
                     if (newState) {
                         openTetherSettings(tile)
                     } else if (governor.canRunPrivileged) {
-                        val stopped =
-                            governor.runShell("cmd", "wifi", "stop-softap") ||
+                        governor.runShell("cmd", "wifi", "stop-softap") ||
                             governor.runShell("cmd", "tethering", "stop", "wifi") ||
-                            governor.runShell("cmd", "connectivity", "tether", "stop-tethering", "wifi") ||
-                            governor.runShell("svc", "wifi", "disable").let { disabled ->
-                                if (disabled) {
-                                    delay(400L)
-                                    governor.runShell("svc", "wifi", "enable")
-                                }
-                                false
-                            }
+                            governor.runShell("cmd", "connectivity", "tether", "stop-tethering", "wifi")
                         delay(900L)
                         tileRepo?.reload()
                         tileRepo?.refreshActiveStates()
-                        if (!stopped && tileRepo?.tiles?.value?.firstOrNull { it.id.contains("hotspot") }?.isActive == true) {
-                            openTetherSettings(tile)
-                        }
                     } else {
                         openTetherSettings(tile)
                     }
