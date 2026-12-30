@@ -226,6 +226,24 @@ class TileRepository(
         if (android.os.SystemClock.elapsedRealtime() < hotspotSuppressUntilMs) return
         hotspotActive = isWifiApOn() ?: hotspotActive
     }
+
+        private var wifiBeforeHotspot: Boolean? = null
+
+    fun rememberWifiState() {
+        val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+        wifiBeforeHotspot = wm?.isWifiEnabled
+    }
+
+    private suspend fun restoreWifiState() {
+        val wanted = wifiBeforeHotspot ?: return
+        wifiBeforeHotspot = null
+        val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager ?: return
+        // Check for about 3 seconds, since Android may change Wi-Fi after the hotspot stops
+        repeat(10) {
+            kotlinx.coroutines.delay(300L)
+            if (wm.isWifiEnabled != wanted) governor.setWifi(wanted)
+        }
+    }
     
     suspend fun stopHotspotPrivileged(): Boolean {
         if (!governor.canRunPrivileged) return false
@@ -249,6 +267,7 @@ class TileRepository(
             false
         } finally {
             hotspotStopInFlight = false
+            restoreWifiState()
         }
     }
    
