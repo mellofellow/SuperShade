@@ -231,11 +231,7 @@ class TileToggler(
                     if (newState) {
                         openTetherSettings(tile)
                     } else if (governor.canRunPrivileged) {
-                        val stopped = tileRepo?.stopHotspotPrivileged() == true
-                        if (!stopped) {
-                            tileRepo?.setTileActive(tile.id, false)
-                        }
-
+                        tileRepo?.stopHotspotPrivileged()
                     } else {
                         tileRepo?.setTileActive(tile.id, false)
                     }
