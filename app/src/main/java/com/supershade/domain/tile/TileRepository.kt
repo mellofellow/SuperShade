@@ -221,6 +221,8 @@ class TileRepository(
                 .containsMatchIn(tetherOut)
             val hasSoftApManager = Regex("""num\s+softapmanagers\s*:\s*[1-9]""")
                 .containsMatchIn(wifiApOut)
+            val explicitlyOff = Regex("""num\s+softapmanagers\s*:\s*0""").containsMatchIn(wifiApOut) &&
+                !tetherOut.contains("tetheredstate")
             val apActive =
                 hasTetheredInterface ||
                 hasSoftApManager ||
@@ -228,10 +230,10 @@ class TileRepository(
                 wifiApOut.contains("softap is enabled") ||
                 wifiApOut.contains("wifi_ap_state_enabled") ||
                 wifiApOut.contains("mstate: enabled")
-            if (tetherOut.isNotBlank() || wifiApOut.isNotBlank()) {
-                hotspotActive = apActive
-            }            
-            
+            if (explicitlyOff) {
+                hotspotActive = false
+            } else if (tetherOut.isNotBlank() || wifiApOut.isNotBlank()) {
+                hotspotActive = apActive            }            
         } catch (_: Exception) {
             // Preserve last known state if dumpsys is unavailable
         }
