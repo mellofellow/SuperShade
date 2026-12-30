@@ -249,14 +249,6 @@ class TileRepository(
         }
         return hotspotActive
     }
-            
-            hotspotActive = false
-            } else if (tetherOut.isNotBlank() || wifiApOut.isNotBlank()) {
-                hotspotActive = apActive            }            
-        } catch (_: Exception) {
-            // Preserve last known state if dumpsys is unavailable
-        }
-    }
 
     suspend fun refreshConnectedSsid() {
         if (!governor.canRunPrivileged) {
