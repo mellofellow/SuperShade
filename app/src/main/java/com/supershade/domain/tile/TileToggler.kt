@@ -228,11 +228,20 @@ class TileToggler(
                 // Hotspot / Tethering: Shizuku privileged or native tether settings
                 id.contains("hotspot") -> {
                     if (governor.canRunPrivileged) {
-                        if (newState) {
+                        val ok = if (newState) {
                             governor.runShell("cmd", "connectivity", "tether", "start-tethering", "wifi")
                         } else {
                             governor.runShell("cmd", "connectivity", "tether", "stop-tethering", "wifi")
                         }
+                        if (!ok) {
+                            try {
+                                val tetherIntent = Intent("android.settings.TETHER_SETTINGS")
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                context.startActivity(tetherIntent)
+                            } catch (_: Exception) {
+                                openSettings(tile)
+                            }
+                        }                        
                         delay(900L)
                         tileRepo?.reload()
                     } else {
