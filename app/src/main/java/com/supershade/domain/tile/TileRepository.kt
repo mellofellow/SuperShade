@@ -559,9 +559,8 @@ class TileRepository(
                 }
                  key.contains("bt") || key.contains("bluetooth") -> {
                     val bm = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
-                    val state = bm?.adapter?.state
-                    state == android.bluetooth.BluetoothAdapter.STATE_ON ||
-                        state == android.bluetooth.BluetoothAdapter.STATE_TURNING_ON
+                    val on = bm?.adapter?.isEnabled == true
+                    if (android.os.SystemClock.elapsedRealtime() < btHoldUntilMs) btTarget else on
                 }
                 key.contains("dark") || key.contains("uimodenight") -> {
                     (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
