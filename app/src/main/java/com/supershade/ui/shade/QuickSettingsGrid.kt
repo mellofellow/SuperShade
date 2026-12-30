@@ -328,13 +328,11 @@ fun QuickSettingsGrid(
             } else {
                 displayedTiles.chunked(colCount).forEach { rowTiles ->
                     Row(
-                        // modifier = Modifier.fillMaxWidth(),
-                        modifier = Modifier.fillMaxWidth().alpha(if (tile.subtitle == "Charging") 0.4f else 1f),
-                         
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(if (colCount >= 5) 6.dp else 8.dp),
                     ) {
                         rowTiles.forEach { tile ->
-                            Box(modifier = Modifier.weight(1f)) {
+                            Box(modifier = Modifier.weight(1f).alpha(if (tile.subtitle == "Charging") 0.4f else 1f)) {
                                 TileCard(
                                     tile = tile,
                                     theme = theme,
