@@ -148,8 +148,23 @@ class TileRepository(
     fun reload() {
         scope.launch { loadTiles() }
     }
+    
+    private var btTarget = false
+    private var btHoldUntilMs = 0L
+
+    private fun isBt(id: String) = id.lowercase().let { it.contains("bt") || it.contains("bluetooth") }
 
     fun setTileActiveOptimistic(id: String, active: Boolean) {
+        if (isBt(id)) {
+            btTarget = active
+            btHoldUntilMs = android.os.SystemClock.elapsedRealtime() + 5000L
+            // Recheck afterwards, so a failed toggle doesn't leave a wrong icon
+            scope.launch {
+                kotlinx.coroutines.delay(5100L)
+                updateActiveStates()
+            }
+        }
+
         _tiles.value = _tiles.value.map { tile ->
             if (tile.id == id) tile.copy(isActive = active) else tile
         }
@@ -542,7 +557,7 @@ class TileRepository(
                     val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
                     wm?.isWifiEnabled == true
                 }
-                key.contains("bt") || key.contains("bluetooth") -> {
+                 key.contains("bt") || key.contains("bluetooth") -> {
                     val bm = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
                     val state = bm?.adapter?.state
                     state == android.bluetooth.BluetoothAdapter.STATE_ON ||
