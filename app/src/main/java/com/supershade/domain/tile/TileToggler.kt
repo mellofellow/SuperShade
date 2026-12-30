@@ -237,8 +237,8 @@ class TileToggler(
                         }
 
                     } else {
-                        openTetherSettings(tile)
-                                            }
+                        tileRepo?.setTileActive(tile.id, false)
+                    }
                 }
 
                 // Dark Mode: Shizuku privileged or display settings
