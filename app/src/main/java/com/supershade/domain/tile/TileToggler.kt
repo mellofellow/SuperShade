@@ -240,9 +240,13 @@ class TileToggler(
                             tileRepo?.updateActiveStatesNow()
                         } else {
                             tileRepo?.setTileActive(tile.id, false)
+                            // Hold a brief off-cooldown so draining AP broadcasts/dumpsys reads can't rebound it
+                            delay(1500L)
+                            tileRepo?.setTileActive(tile.id, false)                            
                         }
                     } else {
-                        openTetherSettings(tile)
+                        // Never open TETHER_SETTINGS on tap-off; keep the tile off and let next poll reconcile
+                        tileRepo?.setTileActive(tile.id, false)
                     }
                 }
 
