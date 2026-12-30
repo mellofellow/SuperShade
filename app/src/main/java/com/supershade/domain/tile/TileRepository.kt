@@ -218,7 +218,7 @@ class TileRepository(
         if (!governor.canRunPrivileged) return
         if (hotspotStopInFlight) return
         val now = android.os.SystemClock.elapsedRealtime()
-        if (now < hotspotSuppressUntilMs && !hotspotActive) return
+        if (now < hotspotSuppressUntilMs) return
         
         try {
             val tetherOut = governor.runShellOutput("dumpsys", "tethering").lowercase()
@@ -261,11 +261,11 @@ class TileRepository(
                 val wifiApOut = governor.runShellOutput("dumpsys", "wifi").lowercase()
                 val hasTetheredInterface = Regex("""\b(wlan|softap|ap_br_wlan|ap_br_softap)\d*\s*-\s*tetheredstate""")
                     .containsMatchIn(tetherOut)
-                val hasSoftApManager = Regex("""num\ssoftapmanagers\s*:\s*[1-9]""")
+                val hasSoftApManager = Regex("""num\s+softapmanagers\s*:\s*[1-9]""")
                     .containsMatchIn(wifiApOut)
                 if (!hasTetheredInterface && !hasSoftApManager) {
                     hotspotActive = false
-                    hotspotSuppressUntilMs = android.os.SystemClock.elapsedRealtime()  2500L
+                    hotspotSuppressUntilMs = android.os.SystemClock.elapsedRealtime() + 2500L
                     setTileActive("hotspot", false)
                     return true
                 }
