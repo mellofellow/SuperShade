@@ -252,6 +252,16 @@ class TileToggler(
                     }
                 }
 
+    private fun openTetherSettings(tile: TileDefinition) {
+        try {
+            val tetherIntent = Intent("android.settings.TETHER_SETTINGS")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(tetherIntent)
+        } catch (_: Exception) {
+            openSettings(tile)
+        }
+    }
+
                 // Dark Mode: Shizuku privileged or display settings
                 id.contains("dark") || id.contains("uimodenight") -> {
                     if (governor.canRunPrivileged) {
