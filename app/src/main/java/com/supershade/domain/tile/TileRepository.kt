@@ -241,29 +241,48 @@ class TileRepository(
     suspend fun stopHotspotPrivileged(): Boolean {
         if (!governor.canRunPrivileged) return false
         hotspotStopInFlight = true
+        hotspotActive = false
         hotspotSuppressUntilMs = android.os.SystemClock.elapsedRealtime() + 4000L
-        try {
-            governor.setHotspot(false)
-            repeat(8) { attempt ->
+        setTileActive("hotspot", false)
+        return try {
+            // Issue both the governor call and the confirmed Moto shell command
+            try { governor.setHotspot(false) } catch (_: Exception) {}
+            try { governor.runShell("cmd", "wifi", "stop-softap") } catch (_: Exception) {}
+
+            repeat(6) {
                 kotlinx.coroutines.delay(400L)
                 val tetherOut = governor.runShellOutput("dumpsys", "tethering").lowercase()
                 val wifiApOut = governor.runShellOutput("dumpsys", "wifi").lowercase()
                 if (!isHotspotActuallyActive(tetherOut, wifiApOut)) {
-                hotspotActive = false
+                    hotspotActive = false
                     hotspotSuppressUntilMs = android.os.SystemClock.elapsedRealtime() + 4000L
                     setTileActive("hotspot", false)
                     return true
                 }
-                if (attempt == 7) {
-                    return false
-                }
             }
-            return !hotspotActive
+            // Keep it unlit for the rest of the suppression window rather than rebounding
+            false
         } finally {
             hotspotStopInFlight = false
         }
     }
 
+    private fun isHotspotActuallyActive(tetherOut: String, wifiApOut: String): Boolean {
+        val hasAnchor = wifiApOut.contains("dump of wifiapservice")
+        val liveWifiSection = if (hasAnchor) {
+            wifiApOut
+                .substringAfter("dump of wifiapservice")
+                .substringBefore("stopped softapmanagers", wifiApOut)
+        } else {
+            ""
+        }
+        if (liveWifiSection.contains("role=role_softap_tethered")) return true
+        if (isHotspotExplicitlyDisabled(liveWifiSection.ifBlank { wifiApOut })) return false
+        return liveWifiSection.contains("softap is enabled") ||
+            liveWifiSection.contains("wifi_ap_state_enabled") ||
+            tetherOut.contains("wifiapstate: 13")
+    }
+    
 
     private fun isHotspotActuallyActive(tetherOut: String, wifiApOut: String): Boolean {
         val hasAnchor = wifiApOut.contains("dump of wifiapservice")
