@@ -35,7 +35,8 @@ class TileToggler(
     suspend fun toggle(tile: TileDefinition) {
         val id = tile.id.lowercase()
         val newState = !tile.isActive
-
+        if (id.contains("battery") && newState && tile.subtitle == "Charging") return
+ 
         // Optimistically update visual state immediately so touch feels instant
         tileRepo?.setTileActiveOptimistic(tile.id, newState)
 
