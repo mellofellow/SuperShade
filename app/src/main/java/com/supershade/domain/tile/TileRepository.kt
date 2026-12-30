@@ -227,14 +227,16 @@ class TileRepository(
             val apActive =
                 hasTetheredInterface ||
                 hasSoftApManager ||
-                tetherOut.contains("wifiapstate: 13") ||
-                wifiApOut.contains("softap is enabled") ||
-                wifiApOut.contains("wifi_ap_state_enabled")
+                (!zeroSoftApManagers && (
+                    tetherOut.contains("wifiapstate: 13") ||
+                    wifiApOut.contains("softap is enabled") ||
+                    wifiApOut.contains("wifi_ap_state_enabled")
+                ))
 
             hotspotActive = when {
                 apActive -> true
                 zeroSoftApManagers -> false
-                else -> false
+                else -> hotspotActive
             }
         } catch (_: Exception) {
             // Preserve last known state if dumpsys is unavailable
