@@ -231,23 +231,15 @@ class TileToggler(
                     if (newState) {
                         openTetherSettings(tile)
                     } else if (governor.canRunPrivileged) {
-                        governor.setHotspot(false)
-                        val stillOn = tileRepo?.refreshHotspotAndVerifyOff(maxAttempts = 3, delayMs = 500L) == true
-                        if (stillOn) {
-                            // Never leave the tile stuck optimistically OFF if Moto firmware kept AP up;
-                            // reconcile to observed state or let user finish in Tether Settings.
+                        val stopped = tileRepo?.stopHotspotPrivileged() == true
+                        if (!stopped) {
                             tileRepo?.setTileActive(tile.id, true)
-                            tileRepo?.updateActiveStatesNow()
-                        } else {
-                            tileRepo?.setTileActive(tile.id, false)
-                            // Hold a brief off-cooldown so draining AP broadcasts/dumpsys reads can't rebound it
-                            delay(1500L)
-                            tileRepo?.setTileActive(tile.id, false)                            
                         }
+                        tileRepo?.updateActiveStatesNow()
+
                     } else {
-                        // Never open TETHER_SETTINGS on tap-off; keep the tile off and let next poll reconcile
-                        tileRepo?.setTileActive(tile.id, false)
-                    }
+                        openTetherSettings(tile)
+                                            }
                 }
 
                 // Dark Mode: Shizuku privileged or display settings
