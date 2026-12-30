@@ -241,6 +241,7 @@ class TileRepository(
     suspend fun stopHotspotPrivileged(): Boolean {
         if (!governor.canRunPrivileged) return false
         hotspotStopInFlight = true
+        hotspotSuppressUntilMs = android.os.SystemClock.elapsedRealtime() + 4000L
         try {
             governor.setHotspot(false)
             repeat(5) { attempt ->
@@ -249,7 +250,7 @@ class TileRepository(
                 val wifiApOut = governor.runShellOutput("dumpsys", "wifi").lowercase()
                 if (!isHotspotActuallyActive(tetherOut, wifiApOut)) {
                 hotspotActive = false
-                    hotspotSuppressUntilMs = android.os.SystemClock.elapsedRealtime() + 2500L
+                    hotspotSuppressUntilMs = android.os.SystemClock.elapsedRealtime() + 4000L
                     setTileActive("hotspot", false)
                     return true
                 }
@@ -266,15 +267,17 @@ class TileRepository(
 
 
     private fun isHotspotActuallyActive(tetherOut: String, wifiApOut: String): Boolean {
+        val liveWifiSection = wifiApOut
+            .substringAfter("dump of wifiapservice", wifiApOut)
+            .substringBefore("stopped softapmanagers", wifiApOut)
         val hasActiveSoftAp =
-            wifiApOut.contains("role=role_softap_tethered") ||
-            Regex("""num\s+softapmanagers\s*:\s*[1-9]""").containsMatchIn(wifiApOut) ||
-            wifiApOut.contains("softap is enabled") ||
-            wifiApOut.contains("wifi_ap_state_enabled")
-        if (isHotspotExplicitlyDisabled(wifiApOut) && !wifiApOut.contains("role=role_softap_tethered")) {
++            liveWifiSection.contains("role=role_softap_tethered") ||
++            liveWifiSection.contains("softap is enabled") ||
++            liveWifiSection.contains("wifi_ap_state_enabled")
++        if (isHotspotExplicitlyDisabled(liveWifiSection) && !liveWifiSection.contains("role=role_softap_tethered")) {
             return false
         }
-        return hasActiveSoftAp || tetherOut.contains("wifiapstate: 13")
+        return hasActiveSoftAp
     }
 
     private fun isHotspotExplicitlyDisabled(wifiApOut: String): Boolean =
