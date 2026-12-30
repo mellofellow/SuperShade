@@ -283,24 +283,6 @@ class TileRepository(
             tetherOut.contains("wifiapstate: 13")
     }
     
-
-    private fun isHotspotActuallyActive(tetherOut: String, wifiApOut: String): Boolean {
-        val hasAnchor = wifiApOut.contains("dump of wifiapservice")
-        val liveWifiSection = if (hasAnchor) {
-            wifiApOut
-                .substringAfter("dump of wifiapservice")
-                .substringBefore("stopped softapmanagers", wifiApOut)
-        } else {
-            ""
-        }
-
-        if (liveWifiSection.contains("role=role_softap_tethered")) return true
-        if (isHotspotExplicitlyDisabled(liveWifiSection.ifBlank { wifiApOut })) return false
-        return liveWifiSection.contains("softap is enabled") ||
-            liveWifiSection.contains("wifi_ap_state_enabled") ||
-            tetherOut.contains("wifiapstate: 13")        
-    }
-
     private fun isHotspotExplicitlyDisabled(wifiApOut: String): Boolean =
         wifiApOut.contains("softap mode disabled") ||
         Regex("""num\s+softapmanagers\s*:\s*0""").containsMatchIn(wifiApOut)
