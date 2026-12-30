@@ -61,6 +61,9 @@ class TileRepository(
 
     @Volatile private var torchEnabled = false
     @Volatile private var hotspotActive = false
+    @Volatile private var hotspotStopInFlight = false
+    @Volatile private var hotspotSuppressUntilMs = 0L
+    private var activeStateJob: kotlinx.coroutines.Job? = null    
     @Volatile var connectedSsid: String? = null
         private set
     private val _volumeMutedByShade = MutableStateFlow(false)
@@ -213,6 +216,10 @@ class TileRepository(
 
     private suspend fun refreshHotspotStateFromPrivileged() {
         if (!governor.canRunPrivileged) return
+        if (hotspotStopInFlight) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now < hotspotSuppressUntilMs && !hotspotActive) return
+        
         try {
             val tetherOut = governor.runShellOutput("dumpsys", "tethering").lowercase()
             val wifiApOut = governor.runShellOutput("dumpsys", "wifi").lowercase()
@@ -242,7 +249,38 @@ class TileRepository(
             // Preserve last known state if dumpsys is unavailable
         }
     }
+    
+    suspend fun stopHotspotPrivileged(): Boolean {
+        if (!governor.canRunPrivileged) return false
+        hotspotStopInFlight = true
+        try {
+            governor.setHotspot(false)
+            repeat(5) { attempt ->
+                kotlinx.coroutines.delay(400L)
+                val tetherOut = governor.runShellOutput("dumpsys", "tethering").lowercase()
+                val wifiApOut = governor.runShellOutput("dumpsys", "wifi").lowercase()
+                val hasTetheredInterface = Regex("""\b(wlan|softap|ap_br_wlan|ap_br_softap)\d*\s*-\s*tetheredstate""")
+                    .containsMatchIn(tetherOut)
+                val hasSoftApManager = Regex("""num\ssoftapmanagers\s*:\s*[1-9]""")
+                    .containsMatchIn(wifiApOut)
+                if (!hasTetheredInterface && !hasSoftApManager) {
+                    hotspotActive = false
+                    hotspotSuppressUntilMs = android.os.SystemClock.elapsedRealtime()  2500L
+                    setTileActive("hotspot", false)
+                    return true
+                }
+                if (attempt == 4) {
+                    hotspotActive = true
+                    setTileActive("hotspot", true)
+                }
+            }
+            return !hotspotActive
+        } finally {
+            hotspotStopInFlight = false
+        }
+    }
 
+    
     suspend fun refreshHotspotAndVerifyOff(maxAttempts: Int = 3, delayMs: Long = 500L): Boolean {
         repeat(maxAttempts) { attempt ->
             refreshHotspotStateFromPrivileged()
@@ -267,7 +305,8 @@ class TileRepository(
 
 
     private fun updateActiveStates() {
-        scope.launch {
+        activeStateJob?.cancel()
+        activeStateJob = scope.launch {
             updateActiveStatesNow()
         }
     }
