@@ -237,8 +237,10 @@ class TileToggler(
                             // Never leave the tile stuck optimistically OFF if Moto firmware kept AP up;
                             // reconcile to observed state or let user finish in Tether Settings.
                             tileRepo?.setTileActive(tile.id, true)
+                            tileRepo?.updateActiveStatesNow()
+                        } else {
+                            tileRepo?.setTileActive(tile.id, false)
                         }
-                        tileRepo?.updateActiveStatesNow()
                     } else {
                         openTetherSettings(tile)
                     }
