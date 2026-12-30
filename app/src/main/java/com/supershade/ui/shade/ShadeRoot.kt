@@ -505,6 +505,16 @@ fun ShadeRoot(
                         else -> MaterialTheme.colorScheme.surface.copy(alpha = opacity)
                     }
                     val isTogether = state.splitGestureMode.isTogether
+                                        val fadeBottom = state.allNotifications.isEmpty() &&
+                        if (isTogether) !isQsExpanded else state.activePanel == ShadePanel.NOTIFICATIONS
+                    
+                    val bottomFactor by animateFloatAsState(
+                        targetValue = if (fadeBottom) 0.6f else 1f,
+                        animationSpec = tween(250),
+                        label = "emptyShadeFade",
+                    )
+                    val bottomColor = glassBackdrop.copy(alpha = glassBackdrop.alpha * bottomFactor)
+                    
                     val isCombined = isTogether ||
                                      state.splitGestureMode == SplitGestureMode.ALWAYS_NOTIFICATIONS ||
                                      state.splitGestureMode == SplitGestureMode.ALWAYS_QUICK_SETTINGS
