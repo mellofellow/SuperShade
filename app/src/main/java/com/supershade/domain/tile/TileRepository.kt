@@ -217,10 +217,14 @@ class TileRepository(
             val out = governor.runShellOutput("dumpsys", "tethering").lowercase()
             val tetherOut = governor.runShellOutput("dumpsys", "tethering").lowercase()
             val wifiApOut = governor.runShellOutput("dumpsys", "wifi").lowercase()
+            val hasTetheredInterface = Regex("""\b(wlan|softap|ap_br_wlan|ap_br_softap)\d*\s*-\s*tetheredstate""")
+                .containsMatchIn(tetherOut)
+            val hasSoftApManager = Regex("""num\s+softapmanagers\s*:\s*[1-9]""")
+                .containsMatchIn(wifiApOut)
             val apActive =
-                tetherOut.contains("tethered:") && (tetherOut.contains("ap0") || tetherOut.contains("wlan") || tetherOut.contains("swlan")) ||
+                hasTetheredInterface ||
+                hasSoftApManager ||
                 tetherOut.contains("wifiapstate: 13") ||
-                wifiApOut.contains("msoftapstate=13") ||
                 wifiApOut.contains("softap is enabled") ||
                 wifiApOut.contains("wifi_ap_state_enabled") ||
                 wifiApOut.contains("mstate: enabled")
