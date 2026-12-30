@@ -217,20 +217,20 @@ class TileRepository(
             val tetherOut = governor.runShellOutput("dumpsys", "tethering").lowercase()
             val wifiApOut = governor.runShellOutput("dumpsys", "wifi").lowercase()
             if (tetherOut.isBlank() && wifiApOut.isBlank()) return
-    
+
             val hasTetheredInterface = Regex("""\b(wlan|softap|ap_br_wlan|ap_br_softap)\d*\s*-\s*tetheredstate""")
                 .containsMatchIn(tetherOut)
             val hasSoftApManager = Regex("""num\s+softapmanagers\s*:\s*[1-9]""")
                 .containsMatchIn(wifiApOut)
             val zeroSoftApManagers = Regex("""num\s+softapmanagers\s*:\s*0""").containsMatchIn(wifiApOut)
-    
+
             val apActive =
                 hasTetheredInterface ||
                 hasSoftApManager ||
                 tetherOut.contains("wifiapstate: 13") ||
                 wifiApOut.contains("softap is enabled") ||
                 wifiApOut.contains("wifi_ap_state_enabled")
-    
+
             hotspotActive = when {
                 apActive -> true
                 zeroSoftApManagers -> false
@@ -240,7 +240,7 @@ class TileRepository(
             // Preserve last known state if dumpsys is unavailable
         }
     }
-    
+
     suspend fun refreshHotspotAndVerifyOff(maxAttempts: Int = 3, delayMs: Long = 500L): Boolean {
         repeat(maxAttempts) { attempt ->
             refreshHotspotStateFromPrivileged()
