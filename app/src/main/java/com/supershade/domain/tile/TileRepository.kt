@@ -225,24 +225,12 @@ class TileRepository(
             val wifiApOut = governor.runShellOutput("dumpsys", "wifi").lowercase()
             if (tetherOut.isBlank() && wifiApOut.isBlank()) return
 
-            val hasTetheredInterface = Regex("""\b(wlan|softap|ap_br_wlan|ap_br_softap)\d*\s*-\s*tetheredstate""")
-                .containsMatchIn(tetherOut)
-            val hasSoftApManager = Regex("""num\s+softapmanagers\s*:\s*[1-9]""")
-                .containsMatchIn(wifiApOut)
-            val zeroSoftApManagers = Regex("""num\s+softapmanagers\s*:\s*0""").containsMatchIn(wifiApOut)
-
-            val apActive =
-                hasTetheredInterface ||
-                hasSoftApManager ||
-                (!zeroSoftApManagers && (
-                    tetherOut.contains("wifiapstate: 13") ||
-                    wifiApOut.contains("softap is enabled") ||
-                    wifiApOut.contains("wifi_ap_state_enabled")
-                ))
+            val apActive = isHotspotActuallyActive(tetherOut, wifiApOut)
+            val explicitlyOff = isHotspotExplicitlyDisabled(wifiApOut)
 
             hotspotActive = when {
                 apActive -> true
-                zeroSoftApManagers -> false
+                explicitlyOff -> false
                 else -> hotspotActive
             }
         } catch (_: Exception) {
@@ -259,12 +247,8 @@ class TileRepository(
                 kotlinx.coroutines.delay(400L)
                 val tetherOut = governor.runShellOutput("dumpsys", "tethering").lowercase()
                 val wifiApOut = governor.runShellOutput("dumpsys", "wifi").lowercase()
-                val hasTetheredInterface = Regex("""\b(wlan|softap|ap_br_wlan|ap_br_softap)\d*\s*-\s*tetheredstate""")
-                    .containsMatchIn(tetherOut)
-                val hasSoftApManager = Regex("""num\s+softapmanagers\s*:\s*[1-9]""")
-                    .containsMatchIn(wifiApOut)
-                if (!hasTetheredInterface && !hasSoftApManager) {
-                    hotspotActive = false
+                if (!isHotspotActuallyActive(tetherOut, wifiApOut)) {
+                hotspotActive = false
                     hotspotSuppressUntilMs = android.os.SystemClock.elapsedRealtime() + 2500L
                     setTileActive("hotspot", false)
                     return true
@@ -280,7 +264,22 @@ class TileRepository(
         }
     }
 
-    
+
+    private fun isHotspotActuallyActive(tetherOut: String, wifiApOut: String): Boolean {
+        val hasActiveSoftAp =
+            wifiApOut.contains("role=role_softap_tethered") ||
+            Regex("""num\s+softapmanagers\s*:\s*[1-9]""").containsMatchIn(wifiApOut) ||
+            wifiApOut.contains("softap is enabled") ||
+            wifiApOut.contains("wifi_ap_state_enabled")
+        if (isHotspotExplicitlyDisabled(wifiApOut) && !wifiApOut.contains("role=role_softap_tethered")) {
+            return false
+        }
+        return hasActiveSoftAp || tetherOut.contains("wifiapstate: 13")
+    }
+
+    private fun isHotspotExplicitlyDisabled(wifiApOut: String): Boolean =
+        wifiApOut.contains("softap mode disabled") ||
+        Regex("""num\s+softapmanagers\s*:\s*0""").containsMatchIn(wifiApOut)    
     suspend fun refreshHotspotAndVerifyOff(maxAttempts: Int = 3, delayMs: Long = 500L): Boolean {
         repeat(maxAttempts) { attempt ->
             refreshHotspotStateFromPrivileged()
