@@ -244,7 +244,7 @@ class TileRepository(
         hotspotSuppressUntilMs = android.os.SystemClock.elapsedRealtime() + 4000L
         try {
             governor.setHotspot(false)
-            repeat(5) { attempt ->
+            repeat(8) { attempt ->
                 kotlinx.coroutines.delay(400L)
                 val tetherOut = governor.runShellOutput("dumpsys", "tethering").lowercase()
                 val wifiApOut = governor.runShellOutput("dumpsys", "wifi").lowercase()
@@ -254,9 +254,8 @@ class TileRepository(
                     setTileActive("hotspot", false)
                     return true
                 }
-                if (attempt == 4) {
-                    hotspotActive = true
-                    setTileActive("hotspot", true)
+                if (attempt == 7) {
+                    return false
                 }
             }
             return !hotspotActive
@@ -282,7 +281,8 @@ class TileRepository(
 
     private fun isHotspotExplicitlyDisabled(wifiApOut: String): Boolean =
         wifiApOut.contains("softap mode disabled") ||
-        Regex("""num\s+softapmanagers\s*:\s*0""").containsMatchIn(wifiApOut)    
+        Regex("""num\s+softapmanagers\s*:\s*0""").containsMatchIn(wifiApOut)
+
     suspend fun refreshHotspotAndVerifyOff(maxAttempts: Int = 3, delayMs: Long = 500L): Boolean {
         repeat(maxAttempts) { attempt ->
             refreshHotspotStateFromPrivileged()
