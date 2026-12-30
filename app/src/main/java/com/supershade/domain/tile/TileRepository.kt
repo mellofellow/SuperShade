@@ -214,7 +214,7 @@ class TileRepository(
         return VolumeVisualState.SPEAKER_UNLIT
     }
 
-        private fun isWifiApOn(): Boolean? = try {
+    private fun isWifiApOn(): Boolean? = try {
         val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
         val m = wm.javaClass.getDeclaredMethod("isWifiApEnabled")
         m.isAccessible = true
@@ -227,7 +227,7 @@ class TileRepository(
         hotspotActive = isWifiApOn() ?: hotspotActive
     }
 
-        private var wifiBeforeHotspot: Boolean? = null
+    private var wifiBeforeHotspot: Boolean? = null
 
     fun rememberWifiState() {
         val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
