@@ -266,17 +266,20 @@ class TileRepository(
 
 
     private fun isHotspotActuallyActive(tetherOut: String, wifiApOut: String): Boolean {
-        val liveWifiSection = wifiApOut
-            .substringAfter("dump of wifiapservice", wifiApOut)
-            .substringBefore("stopped softapmanagers", wifiApOut)
-        val hasActiveSoftAp =
-            liveWifiSection.contains("role=role_softap_tethered") ||
-            liveWifiSection.contains("softap is enabled") ||
-            liveWifiSection.contains("wifi_ap_state_enabled")
-        if (isHotspotExplicitlyDisabled(liveWifiSection) && !liveWifiSection.contains("role=role_softap_tethered")) {
-            return false
+        val hasAnchor = wifiApOut.contains("dump of wifiapservice")
+        val liveWifiSection = if (hasAnchor) {
+            wifiApOut
+                .substringAfter("dump of wifiapservice")
+                .substringBefore("stopped softapmanagers", wifiApOut)
+        } else {
+            ""
         }
         return hasActiveSoftAp
+        if (liveWifiSection.contains("role=role_softap_tethered")) return true
+        if (isHotspotExplicitlyDisabled(liveWifiSection.ifBlank { wifiApOut })) return false
+        return liveWifiSection.contains("softap is enabled") ||
+            liveWifiSection.contains("wifi_ap_state_enabled") ||
+            tetherOut.contains("wifiapstate: 13")        
     }
 
     private fun isHotspotExplicitlyDisabled(wifiApOut: String): Boolean =
@@ -569,7 +572,6 @@ class TileRepository(
                     val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
                     (nm?.currentInterruptionFilter ?: NotificationManager.INTERRUPTION_FILTER_ALL) != NotificationManager.INTERRUPTION_FILTER_ALL
                 }
-                // Inside queryTileActiveState(id: String) — e.g. right after key.contains("dnd") || key.contains("donotdisturb") -> { ... }
                 key.contains("driving") -> {
                     drivingActive
                 }
@@ -616,10 +618,7 @@ class TileRepository(
                 key.contains("reducebright") || key.contains("extradim") -> {
                     Settings.Secure.getInt(context.contentResolver, "reduce_bright_colors_activated", 0) == 1
                 }
-                key.contains("bluelight") || key.contains("eyecomfort") -> {
-                    Settings.System.getInt(context.contentResolver, "blue_light_filter", 0) == 1 ||
-                    Settings.Secure.getInt(context.contentResolver, "night_display_activated", 0) == 1
-                }
+
                 key.contains("aod") || key.contains("alwayson") -> {
                     Settings.Secure.getInt(context.contentResolver, "aod_mode", 0) == 1 ||
                     Settings.Secure.getInt(context.contentResolver, "doze_always_on", 0) == 1
