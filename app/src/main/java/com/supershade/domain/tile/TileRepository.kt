@@ -214,24 +214,42 @@ class TileRepository(
     private suspend fun refreshHotspotStateFromPrivileged() {
         if (!governor.canRunPrivileged) return
         try {
-            val out = governor.runShellOutput("dumpsys", "tethering").lowercase()
             val tetherOut = governor.runShellOutput("dumpsys", "tethering").lowercase()
             val wifiApOut = governor.runShellOutput("dumpsys", "wifi").lowercase()
+            if (tetherOut.isBlank() && wifiApOut.isBlank()) return
+                        
             val hasTetheredInterface = Regex("""\b(wlan|softap|ap_br_wlan|ap_br_softap)\d*\s*-\s*tetheredstate""")
                 .containsMatchIn(tetherOut)
             val hasSoftApManager = Regex("""num\s+softapmanagers\s*:\s*[1-9]""")
                 .containsMatchIn(wifiApOut)
-            val explicitlyOff = Regex("""num\s+softapmanagers\s*:\s*0""").containsMatchIn(wifiApOut) &&
-                !tetherOut.contains("tetheredstate")
+            val zeroSoftApManagers = Regex("""num\s+softapmanagers\s*:\s*0""").containsMatchIn(wifiApOut)
             val apActive =
                 hasTetheredInterface ||
                 hasSoftApManager ||
                 tetherOut.contains("wifiapstate: 13") ||
                 wifiApOut.contains("softap is enabled") ||
-                wifiApOut.contains("wifi_ap_state_enabled") ||
-                wifiApOut.contains("mstate: enabled")
-            if (explicitlyOff) {
-                hotspotActive = false
+                wifiApOut.contains("wifi_ap_state_enabled")
+
+            hotspotActive = when {
+                apActive -> true
+                zeroSoftApManagers -> false
+                else -> false
+            }
+        } catch (_: Exception) {
+            // Preserve last known state if dumpsys is unavailable
+        }
+    }
+
+    suspend fun refreshHotspotAndVerifyOff(maxAttempts: Int = 3, delayMs: Long = 500L): Boolean {
+        repeat(maxAttempts) { attempt ->
+            refreshHotspotStateFromPrivileged()
+            if (!hotspotActive) return false
+            if (attempt < maxAttempts - 1) kotlinx.coroutines.delay(delayMs)
+        }
+        return hotspotActive
+    }
+            
+            hotspotActive = false
             } else if (tetherOut.isNotBlank() || wifiApOut.isNotBlank()) {
                 hotspotActive = apActive            }            
         } catch (_: Exception) {
@@ -255,18 +273,24 @@ class TileRepository(
 
     private fun updateActiveStates() {
         scope.launch {
-            refreshHotspotStateFromPrivileged()
-            refreshConnectedSsid()
-            reconcileVolumeMuteOverride()
-            _tiles.value = _tiles.value.map { tile ->
-                tile.copy(
-                    isActive = queryTileActiveState(tile.id),
-                    subtitle = queryTileSubtitle(tile.id),
-                )
-            }
+            updateActiveStatesNow()
         }
     }
 
+    suspend fun updateActiveStatesNow() {
+        refreshHotspotStateFromPrivileged()
+        refreshConnectedSsid()
+        reconcileVolumeMuteOverride()
+        _tiles.value = _tiles.value.map { tile ->
+            tile.copy(
+                isActive = queryTileActiveState(tile.id),
+                subtitle = queryTileSubtitle(tile.id),
+            )
+        }
+    }
+
+
+    
     private suspend fun loadTiles() {
         refreshHotspotStateFromPrivileged()
         refreshConnectedSsid()
