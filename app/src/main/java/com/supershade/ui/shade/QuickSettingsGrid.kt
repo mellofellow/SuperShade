@@ -327,7 +327,9 @@ fun QuickSettingsGrid(
             } else {
                 displayedTiles.chunked(colCount).forEach { rowTiles ->
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        // modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().alpha(if (tile.subtitle == "Charging") 0.4f else 1f),
+                         
                         horizontalArrangement = Arrangement.spacedBy(if (colCount >= 5) 6.dp else 8.dp),
                     ) {
                         rowTiles.forEach { tile ->
