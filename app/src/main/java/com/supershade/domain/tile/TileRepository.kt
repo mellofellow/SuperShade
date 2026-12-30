@@ -271,10 +271,10 @@ class TileRepository(
             .substringAfter("dump of wifiapservice", wifiApOut)
             .substringBefore("stopped softapmanagers", wifiApOut)
         val hasActiveSoftAp =
-+            liveWifiSection.contains("role=role_softap_tethered") ||
-+            liveWifiSection.contains("softap is enabled") ||
-+            liveWifiSection.contains("wifi_ap_state_enabled")
-+        if (isHotspotExplicitlyDisabled(liveWifiSection) && !liveWifiSection.contains("role=role_softap_tethered")) {
+            liveWifiSection.contains("role=role_softap_tethered") ||
+            liveWifiSection.contains("softap is enabled") ||
+            liveWifiSection.contains("wifi_ap_state_enabled")
+        if (isHotspotExplicitlyDisabled(liveWifiSection) && !liveWifiSection.contains("role=role_softap_tethered")) {
             return false
         }
         return hasActiveSoftAp
