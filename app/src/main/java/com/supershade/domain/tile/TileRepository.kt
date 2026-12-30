@@ -97,6 +97,8 @@ class TileRepository(
                 addAction(WifiManager.WIFI_STATE_CHANGED_ACTION)
                 addAction(android.bluetooth.BluetoothAdapter.ACTION_STATE_CHANGED)
                 addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+                addAction(android.content.Intent.ACTION_POWER_CONNECTED)
+                addAction(android.content.Intent.ACTION_POWER_DISCONNECTED)
                 addAction(android.content.Intent.ACTION_AIRPLANE_MODE_CHANGED)
                 addAction(LocationManager.MODE_CHANGED_ACTION)
                 addAction("android.net.conn.TETHER_STATE_CHANGED")
@@ -470,7 +472,14 @@ class TileRepository(
                 }
                 key.contains("battery") || key.contains("batterymode") -> {
                     val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
-                    if (pm?.isPowerSaveMode == true) "Power saving" else null
+                    // if (pm?.isPowerSaveMode == true) "Power saving" else null
+                    val plugged = context.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
+                        ?.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) ?: 0
+                    when {
+                        pm?.isPowerSaveMode == true -> "Power saving"
+                        plugged != 0 -> "Charging"
+                        else -> null
+                    }
                 }
                 key.contains("flashlight") -> {
                     if (torchEnabled) "On" else null
