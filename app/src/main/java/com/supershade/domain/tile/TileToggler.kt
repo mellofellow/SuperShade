@@ -233,7 +233,7 @@ class TileToggler(
                     } else if (governor.canRunPrivileged) {
                         val stopped = tileRepo?.stopHotspotPrivileged() == true
                         if (!stopped) {
-                            tileRepo?.updateActiveStatesNow()
+                            tileRepo?.setTileActive(tile.id, false)
                         }
 
                     } else {
