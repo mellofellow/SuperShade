@@ -274,7 +274,7 @@ class TileRepository(
         } else {
             ""
         }
-        return hasActiveSoftAp
+
         if (liveWifiSection.contains("role=role_softap_tethered")) return true
         if (isHotspotExplicitlyDisabled(liveWifiSection.ifBlank { wifiApOut })) return false
         return liveWifiSection.contains("softap is enabled") ||
