@@ -248,8 +248,20 @@ class StatusBarGovernor(
 
     suspend fun setHotspot(enabled: Boolean): Boolean = withContext(Dispatchers.IO) {
         if (enabled) return@withContext false
-        runShell("cmd", "wifi", "stop-softap") ||
-            runShell("cmd", "tethering", "stop", "wifi")
+        val service = commander
+        if (service == null) {
+            android.util.Log.w("SuperShade", "setHotspot(false): commander not bound")
+            bindService()
+            return@withContext false
+        }
+        try {
+            val result = service.stopWifiTethering()
+            android.util.Log.i("SuperShade", "stopWifiTethering result=$result")
+            result == 0
+        } catch (e: Exception) {
+            android.util.Log.e("SuperShade", "stopWifiTethering call fail
+            false
+        }
     }
     
     suspend fun setAutoRotate(enabled: Boolean): Boolean =
