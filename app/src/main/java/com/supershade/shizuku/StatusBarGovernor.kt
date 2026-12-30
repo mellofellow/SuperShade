@@ -259,7 +259,7 @@ class StatusBarGovernor(
             android.util.Log.i("SuperShade", "stopWifiTethering result=$result")
             result == 0
         } catch (e: Exception) {
-            android.util.Log.e("SuperShade", "stopWifiTethering call fail
+            android.util.Log.e("SuperShade", "stopWifiTethering call failed", e)
             false
         }
     }
