@@ -230,6 +230,7 @@ class TileToggler(
                     skipPostToggleRefresh = true
                     android.util.Log.i("SuperShade", "hotspot tap: id=$id isActive=${tile.isActive} newState=$newState priv=${governor.canRunPrivileged}")
                     if (newState) {
+                        tileRepo?.rememberWifiState()
                         openTetherSettings(tile)
                     } else if (governor.canRunPrivileged) {
                         tileRepo?.stopHotspotPrivileged()
