@@ -227,17 +227,18 @@ class TileToggler(
 
                 // Hotspot / Tethering: Shizuku privileged or native tether settings
                 id.contains("hotspot") -> {
+                    skipPostToggleRefresh = true
                     if (newState) {
                         openTetherSettings(tile)
                     } else if (governor.canRunPrivileged) {
-                        governor.runShell("cmd", "wifi", "stop-softap")
-                        delay(600L)
-                        governor.runShell("cmd", "tethering", "stop", "wifi")
-                        delay(600L)
-                        governor.runShell("cmd", "connectivity", "tether", "stop-tethering", "wifi")
-                        delay(1200L)
-                        tileRepo?.reload()
-                        tileRepo?.refreshActiveStates()
+                        governor.setHotspot(false)
+                        val stillOn = tileRepo?.refreshHotspotAndVerifyOff(maxAttempts = 3, delayMs = 500L) == true
+                        if (stillOn) {
+                            // Never leave the tile stuck optimistically OFF if Moto firmware kept AP up;
+                            // reconcile to observed state or let user finish in Tether Settings.
+                            tileRepo?.setTileActive(tile.id, true)
+                        }
+                        tileRepo?.updateActiveStatesNow()
                     } else {
                         openTetherSettings(tile)
                     }
