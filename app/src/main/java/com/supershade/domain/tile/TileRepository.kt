@@ -215,13 +215,19 @@ class TileRepository(
         if (!governor.canRunPrivileged) return
         try {
             val out = governor.runShellOutput("dumpsys", "tethering").lowercase()
-            if (out.isNotBlank()) {
-                hotspotActive =
-                    out.contains("tethered: [wlan") ||
-                    out.contains("tethered: [ap") ||
-                    out.contains("wifiapstate: 13") ||
-                    out.contains("mstate: tethered")
-            }
+            val tetherOut = governor.runShellOutput("dumpsys", "tethering").lowercase()
+            val wifiApOut = governor.runShellOutput("dumpsys", "wifi").lowercase()
+            val apActive =
+                tetherOut.contains("tethered:") && (tetherOut.contains("ap0") || tetherOut.contains("wlan") || tetherOut.contains("swlan")) ||
+                tetherOut.contains("wifiapstate: 13") ||
+                wifiApOut.contains("msoftapstate=13") ||
+                wifiApOut.contains("softap is enabled") ||
+                wifiApOut.contains("wifi_ap_state_enabled") ||
+                wifiApOut.contains("mstate: enabled")
+            if (tetherOut.isNotBlank() || wifiApOut.isNotBlank()) {
+                hotspotActive = apActive
+            }            
+            
         } catch (_: Exception) {
             // Preserve last known state if dumpsys is unavailable
         }
