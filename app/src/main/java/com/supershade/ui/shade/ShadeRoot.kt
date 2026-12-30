@@ -509,7 +509,7 @@ fun ShadeRoot(
                         if (isTogether) !isQsExpanded else state.activePanel == ShadePanel.NOTIFICATIONS
                     
                     val bottomFactor by animateFloatAsState(
-                        targetValue = if (fadeBottom) 0.6f else 1f,
+                        targetValue = if (fadeBottom) 0.3f else 1f,
                         animationSpec = tween(250),
                         label = "emptyShadeFade",
                     )
@@ -670,7 +670,14 @@ fun ShadeRoot(
                                 scaleY = panelScale
                                 transformOrigin = TransformOrigin(0.5f, 0f)
                             }
-                            .background(glassBackdrop),
+                            .background(
+                                Brush.verticalGradient(
+                                    0.0f to glassBackdrop,
+                                    0.45f to glassBackdrop,
+                                    0.75f to bottomColor,
+                                    1.0f to bottomColor,
+                                )
+                            ),
                     )
  {
                         if (backdropTheme == BackdropTheme.LIQUID_GLASS) {
