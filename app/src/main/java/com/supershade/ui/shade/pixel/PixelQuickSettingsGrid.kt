@@ -192,7 +192,7 @@ fun PixelQuickSettingsGrid(
                     horizontalArrangement = Arrangement.spacedBy(if (isExpanded) 12.dp else 4.dp),
                 ) {
                     rowTiles.forEach { tile ->
-                        Box(modifier = Modifier.weight(1f)) {
+                        Box(modifier = Modifier.weight(1f).alpha(if (tile.subtitle == "Charging") 0.4f else 1f)) {
                             PixelTilePill(
                                 tile = tile,
                                 onClick = { onTileClick(tile) },
