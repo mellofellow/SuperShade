@@ -246,9 +246,12 @@ class StatusBarGovernor(
     suspend fun setBatterySaver(enabled: Boolean): Boolean =
         runShell("cmd", "power", "set-mode", if (enabled) "1" else "0")
 
-    suspend fun setHotspot(enabled: Boolean): Boolean =
-        runShell("cmd", "connectivity", "tether", if (enabled) "start-tethering" else "stop-tethering", "wifi")
-
+    suspend fun setHotspot(enabled: Boolean): Boolean = withContext(Dispatchers.IO) {
+        if (enabled) return@withContext false
+        runShell("cmd", "wifi", "stop-softap") ||
+            runShell("cmd", "tethering", "stop", "wifi")
+    }
+    
     suspend fun setAutoRotate(enabled: Boolean): Boolean =
         putSetting("system", "accelerometer_rotation", if (enabled) "1" else "0")
 
