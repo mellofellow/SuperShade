@@ -509,7 +509,7 @@ fun ShadeRoot(
                         if (isTogether) !isQsExpanded else state.activePanel == ShadePanel.NOTIFICATIONS
                     
                     val bottomFactor by animateFloatAsState(
-                        targetValue = if (fadeBottom) 0.3f else 1f,
+                        targetValue = if (fadeBottom) 0f else 1f,
                         animationSpec = tween(250),
                         label = "emptyShadeFade",
                     )
@@ -674,7 +674,7 @@ fun ShadeRoot(
                                 Brush.verticalGradient(
                                     0.0f to glassBackdrop,
                                     0.55f to glassBackdrop,
-                                    0.85f to bottomColor,
+                                    // 0.85f to bottomColor,
                                     1.0f to bottomColor,
                                 )
                             ),
