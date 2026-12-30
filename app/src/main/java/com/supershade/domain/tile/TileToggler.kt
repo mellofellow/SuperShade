@@ -230,10 +230,12 @@ class TileToggler(
                     if (newState) {
                         openTetherSettings(tile)
                     } else if (governor.canRunPrivileged) {
-                        governor.runShell("cmd", "wifi", "stop-softap") ||
-                            governor.runShell("cmd", "tethering", "stop", "wifi") ||
-                            governor.runShell("cmd", "connectivity", "tether", "stop-tethering", "wifi")
-                        delay(900L)
+                        governor.runShell("cmd", "wifi", "stop-softap")
+                        delay(600L)
+                        governor.runShell("cmd", "tethering", "stop", "wifi")
+                        delay(600L)
+                        governor.runShell("cmd", "connectivity", "tether", "stop-tethering", "wifi")
+                        delay(1200L)
                         tileRepo?.reload()
                         tileRepo?.refreshActiveStates()
                     } else {
