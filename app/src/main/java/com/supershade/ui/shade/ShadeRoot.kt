@@ -673,8 +673,8 @@ fun ShadeRoot(
                             .background(
                                 Brush.verticalGradient(
                                     0.0f to glassBackdrop,
-                                    0.45f to glassBackdrop,
-                                    0.75f to bottomColor,
+                                    0.55f to glassBackdrop,
+                                    0.85f to bottomColor,
                                     1.0f to bottomColor,
                                 )
                             ),
