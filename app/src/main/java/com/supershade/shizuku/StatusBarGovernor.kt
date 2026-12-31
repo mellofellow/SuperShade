@@ -198,6 +198,20 @@ class StatusBarGovernor(
 
     suspend fun expandSettings(): Boolean =
         runShell("cmd", "statusbar", "expand-settings")
+        
+    @Volatile var stockShadeAllowedUntilMs = 0L
+
+    suspend fun showStockQuickSettings() {
+        val wasBlocked = shouldDisableExpansion
+        stockShadeAllowedUntilMs = android.os.SystemClock.elapsedRealtime() + 15_000L
+        restoreSystemStatusBar()
+        kotlinx.coroutines.delay(300L)
+        expandSettings()
+        if (wasBlocked) serviceScope.launch {
+            kotlinx.coroutines.delay(15_000L)
+            disableExpansion()
+        }
+    }
 
     // --- Direct Settings Control via Shizuku ---
 

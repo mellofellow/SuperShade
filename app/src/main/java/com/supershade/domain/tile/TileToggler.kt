@@ -277,18 +277,16 @@ class TileToggler(
                 }
 
                 // Screen Recorder: try privileged SystemUI tile click, then OEM/record intent, else fallback
-                id.contains("record") || id.contains("screenrecord") -> {
-                    val component = tile.componentName
-                    if (governor.canRunPrivileged && !component.isNullOrBlank()) {
-                        try {
-                            governor.clickTile(component)
-                        } catch (_: Exception) {
-                            launchScreenRecorderFallback(tile)
-                        }
+                 id.contains("record") || id.contains("screenrecord") -> {
+                    if (governor.canRunPrivileged) {
+                        collapseShade()
+                        delay(250L)
+                        governor.showStockQuickSettings()
                     } else {
                         launchScreenRecorderFallback(tile)
                     }
                 }
+                
                 
                 // Wallet: try privileged tile click, then Google Wallet / Quick Access Wallet, else settings
                 id.contains("wallet") -> {

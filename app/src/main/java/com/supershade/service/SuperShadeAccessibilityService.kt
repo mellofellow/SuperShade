@@ -314,6 +314,7 @@ class SuperShadeAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+    	if (android.os.SystemClock.elapsedRealtime() < governor.stockShadeAllowedUntilMs) return
         if (!isSuperShadeActive || event == null) return
 
         when (event.eventType) {
