@@ -477,7 +477,7 @@ fun ShadeRoot(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(top = (scrimTopInsetDp - 24.dp).coerceAtLeast(0.dp))
+                        .padding(top = scrimTopInsetDp)
                         .background(scrimBrush)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
@@ -675,22 +675,17 @@ fun ShadeRoot(
                             .drawBehind {
                                 // Fade the last 90dp, around and below the handle, to fully clear
                                 val fadeStart = ((size.height - 95.dp.toPx()) / size.height).coerceIn(0.56f, 1f)
-                                // Top: fade upward into the clear strip above the panel, so the header stays fully shaded
-                                val up = 24.dp.toPx()
-                                val total = size.height + up
-                                fun at(y: Float) = (y + up) / total
+                                // Top: clear at the shade's edge, fully shaded just above the date row
+                                val topSolid = (20.dp.toPx() / size.height).coerceIn(0f, 0.5f)
                                 drawRect(
-                                    brush = Brush.verticalGradient(
+                                    Brush.verticalGradient(
                                         0.0f to glassBackdrop.copy(alpha = 0f),
-                                        at(0f) to glassBackdrop,
-                                        at(size.height * 0.55f) to glassBackdrop,
-                                        at(size.height * fadeStart) to bottomColor,
+                                        topSolid to glassBackdrop,
+                                        0.55f to glassBackdrop,
+                                        fadeStart to bottomColor,
                                         1.0f to glassBackdrop.copy(alpha = 0f),
-                                        startY = -up,
                                         endY = size.height,
-                                    ),
-                                    topLeft = Offset(0f, -up),
-                                    size = androidx.compose.ui.geometry.Size(size.width, total),
+                                    )
                                 )
                             },
                     )
