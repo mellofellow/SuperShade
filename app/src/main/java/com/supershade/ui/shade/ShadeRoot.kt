@@ -674,11 +674,14 @@ fun ShadeRoot(
                             .drawBehind {
                                 // Fade the last 90dp, around and below the handle, to fully clear
                                 val fadeStart = ((size.height - 95.dp.toPx()) / size.height).coerceIn(0.56f, 1f)
-                                val topFade = (24.dp.toPx() / size.height).coerceIn(0f, 0.5f)
+                                // Top: fully clear down to topClear, solid from topSolid (around the date row)
+                                val topClear = (20.dp.toPx() / size.height).coerceIn(0f, 0.25f)
+                                val topSolid = (56.dp.toPx() / size.height).coerceIn(topClear, 0.5f)
                                 drawRect(
                                     Brush.verticalGradient(
                                         0.0f to glassBackdrop.copy(alpha = 0f),
-                                        topFade to glassBackdrop,
+                                        topClear to glassBackdrop.copy(alpha = 0f),
+                                        topSolid to glassBackdrop,
                                         0.55f to glassBackdrop,
                                         fadeStart to bottomColor,
                                         1.0f to glassBackdrop.copy(alpha = 0f),
@@ -695,7 +698,7 @@ fun ShadeRoot(
                                     .background(
                                         Brush.linearGradient(
                                             colors = listOf(
-                                                Color.White.copy(alpha = 0.12f),
+                                                Color.White.copy(alpha = 0f),
                                                 Color.White.copy(alpha = 0.03f),
                                                 Color.Transparent,
                                                 MaterialTheme.colorScheme.primary.copy(alpha = 0.07f),
