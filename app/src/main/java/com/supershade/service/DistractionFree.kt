@@ -72,9 +72,9 @@ object DistractionFree {
                     ANSWER -> if (intent.getStringExtra("ask") == pending?.name) answer(intent.getBooleanExtra("yes", false))
                     BluetoothDevice.ACTION_ACL_CONNECTED -> {
                         device?.address?.let { answered.add(it) }
-                        if (device?.name == CAR) driveStarted()
+                        if (device?.name == CAR) { SpeedDrive.pause(); driveStarted() }
                     }
-                    BluetoothDevice.ACTION_ACL_DISCONNECTED -> if (device?.name == CAR) driveStopped()
+                    BluetoothDevice.ACTION_ACL_DISCONNECTED -> if (device?.name == CAR) { driveStopped(); SpeedDrive.resume() }
                 }
             }
         }
@@ -91,7 +91,8 @@ object DistractionFree {
                 it.name == CAR && it.javaClass.getMethod("isConnected").invoke(it) == true
             } == true
         } catch (_: Exception) { false }
-        if (carConnected) driveStarted() else restart()
+        SpeedDrive.start(app, ::driveStarted, ::driveStopped)
+        if (carConnected) { SpeedDrive.pause(); driveStarted() } else restart()
     }
 
     fun userTap() {
