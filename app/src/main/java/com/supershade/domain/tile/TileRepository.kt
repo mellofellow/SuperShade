@@ -133,7 +133,8 @@ class TileRepository(
             )
         } catch (e: Exception) {}
 
-        scope.launch { loadTiles() }
+        // enabledTiles emits on start, so load directly only without settings
+        if (settings == null) scope.launch { loadTiles() }
 
         settings?.enabledTiles
             ?.onEach { loadTiles() }

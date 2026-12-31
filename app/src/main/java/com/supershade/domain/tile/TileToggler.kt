@@ -125,33 +125,6 @@ class TileToggler(
                     }
                 }
 
-                // Wi-Fi: direct toggle on tap (no Internet popup)
-                id == "wifi" || (id.contains("wifi") && !id.contains("hotspot")) -> {
-                    val enable = !tile.isActive
-                    if (governor.canRunPrivileged) {
-                        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-                            try {
-                                governor.runShell(
-                                    "cmd",
-                                    "wifi",
-                                    "set-wifi-enabled",
-                                    if (enable) "enabled" else "disabled"
-                                )
-                            } catch (_: Exception) {}
-                        }
-                    } else {
-                        try {
-                            val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
-                            @Suppress("DEPRECATION")
-                            wm?.setWifiEnabled(enable)
-                        } catch (_: Exception) {
-                            openSettings(tile)
-                        }
-                    }
-                    delay(400L)
-                    tileRepo?.refreshActiveStates()
-                }
-
                 // NFC: Shizuku privileged or native Floating NFC Panel
                 id.contains("nfc") -> {
                     if (governor.canRunPrivileged) {
@@ -229,7 +202,6 @@ class TileToggler(
                 // Hotspot / Tethering: Shizuku privileged or native tether settings
                 id.contains("hotspot") -> {
                     skipPostToggleRefresh = true
-                    android.util.Log.i("SuperShade", "hotspot tap: id=$id isActive=${tile.isActive} newState=$newState priv=${governor.canRunPrivileged}")
                     if (newState) {
                         tileRepo?.rememberWifiState()
                         openTetherSettings(tile)
@@ -283,7 +255,6 @@ class TileToggler(
                         delay(250L)
                         governor.showStockQuickSettings()
                         val clicked = com.supershade.service.SuperShadeAccessibilityService.instance?.clickScreenRecord()
-                        android.util.Log.i("SuperShade", "screen record clicked=$clicked")
                         if (clicked == true) {
                             delay(200L)
                             governor.collapse()
