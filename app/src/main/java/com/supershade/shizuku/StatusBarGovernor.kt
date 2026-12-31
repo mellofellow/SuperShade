@@ -205,7 +205,7 @@ class StatusBarGovernor(
         val wasBlocked = shouldDisableExpansion
         stockShadeAllowedUntilMs = android.os.SystemClock.elapsedRealtime() + 15_000L
         restoreSystemStatusBar()
-        kotlinx.coroutines.delay(100L)
+        kotlinx.coroutines.delay(10L)
         expandSettings()
         if (wasBlocked) serviceScope.launch {
             kotlinx.coroutines.delay(15_000L)
