@@ -208,7 +208,7 @@ val KNOWN_TILES: Map<String, Pair<String, TileCapability>> = mapOf(
     "mute"               to ("Sound"             to TileCapability.FULL_TOGGLE),
     "SoundMode"          to ("Sound"             to TileCapability.FULL_TOGGLE),
     "volume"             to ("Volume"            to TileCapability.SETTINGS_INTENT),
-    "driving"            to ("Driving"           to TileCapability.FULL_TOGGLE),
+    "driving"            to ("Distraction-free"  to TileCapability.FULL_TOGGLE),
     // Power & Device
     "battery"            to ("Battery Saver"     to TileCapability.FULL_TOGGLE),
     "BatteryMode"        to ("Battery Saver"     to TileCapability.FULL_TOGGLE),

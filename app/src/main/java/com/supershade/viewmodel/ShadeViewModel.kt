@@ -381,7 +381,7 @@ class ShadeViewModel(
         viewModelScope.launch {
             val id = tile.id.lowercase()
             if (id.contains("driving") || id.contains("drive")) {
-                toggleDrivingMode(tile)
+                com.supershade.service.DistractionFree.userTap()
                 return@launch
             }
 
@@ -406,6 +406,7 @@ class ShadeViewModel(
                 isDrivingActive = false
                 preDrivingSnapshot = null
                 tileRepo.setDrivingActive(false)
+                com.supershade.service.DistractionFree.forcedOff()
                 syncDndTransitionAndPrompt()
             }
             if (id.contains("hotspot") || id.contains("tether")) {
@@ -418,18 +419,10 @@ class ShadeViewModel(
         }
     }
     
-    private var nearbyTurnedOn = false
-
-    /** Turns Driving mode on for a nearby device, and off again only if this turned it on. */
-    fun setNearbyPrivate(near: Boolean) {
+    fun setDistractionFree(on: Boolean) {
         viewModelScope.launch {
-            val tile = TileDefinition("driving", "Driving", isDrivingActive, com.supershade.domain.tile.TileCapability.FULL_TOGGLE)
-            if (near && !isDrivingActive) {
-                toggleDrivingMode(tile)
-                nearbyTurnedOn = true
-            } else if (!near && nearbyTurnedOn) {
-                nearbyTurnedOn = false
-                if (isDrivingActive) toggleDrivingMode(tile)
+            if (on != isDrivingActive) {
+                toggleDrivingMode(TileDefinition("driving", "Distraction-free", isDrivingActive, com.supershade.domain.tile.TileCapability.FULL_TOGGLE))
             }
         }
     }
@@ -444,12 +437,23 @@ class ShadeViewModel(
             val currentRinger = am.ringerMode
             val wasDnd = (nm?.currentInterruptionFilter ?: android.app.NotificationManager.INTERRUPTION_FILTER_ALL) !=
                 android.app.NotificationManager.INTERRUPTION_FILTER_ALL
+            val saved = context.getSharedPreferences("df_snapshot", android.content.Context.MODE_PRIVATE)
+            if (preDrivingSnapshot == null && saved.contains("music")) {
+                preDrivingSnapshot = DrivingSnapshot(
+                    musicVol = saved.getInt("music", 0),
+                    ringerMode = saved.getInt("ringer", AudioManager.RINGER_MODE_NORMAL),
+                    wasDndActive = saved.getBoolean("dnd", false),
+                )
+            }
             if (preDrivingSnapshot == null) {
                 preDrivingSnapshot = DrivingSnapshot(
                     musicVol = currentMusic,
                     ringerMode = currentRinger,
                     wasDndActive = wasDnd,
                 )
+            }
+            preDrivingSnapshot?.let {
+                saved.edit().putInt("music", it.musicVol).putInt("ringer", it.ringerMode).putBoolean("dnd", it.wasDndActive).apply()
             }
             isDrivingActive = true
             tileRepo.setDrivingActive(true)
@@ -468,6 +472,7 @@ class ShadeViewModel(
             lastDndActive = true
             tileRepo.setVolumeMutedByShade(false)
         } else {
+            context.getSharedPreferences("df_snapshot", android.content.Context.MODE_PRIVATE).edit().clear().apply()
             val snap = preDrivingSnapshot
             preDrivingSnapshot = null
             isDrivingActive = false
