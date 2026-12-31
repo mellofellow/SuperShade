@@ -71,6 +71,7 @@ class SuperShadeAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        NearbyDeviceMonitor.start(this) { near -> shadeViewModel.setNearbyPrivate(near) }
         android.util.Log.i("SuperShadeA11y", "onServiceConnected: initializing settings observer")
 
         // Observe isOpen state from ViewModel so opening shade from gesture or system intercept

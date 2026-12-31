@@ -73,7 +73,6 @@ class ShadeService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        BtProbe.register(this)
         createNotificationChannel()
         startForeground(NOTIFICATION_ID, buildNotification())
 

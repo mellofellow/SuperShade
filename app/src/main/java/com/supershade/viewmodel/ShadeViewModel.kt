@@ -418,6 +418,22 @@ class ShadeViewModel(
         }
     }
     
+    private var nearbyTurnedOn = false
+
+    /** Turns Driving mode on for a nearby device, and off again only if this turned it on. */
+    fun setNearbyPrivate(near: Boolean) {
+        viewModelScope.launch {
+            val tile = TileDefinition("driving", "Driving", isDrivingActive, com.supershade.domain.tile.TileCapability.FULL_TOGGLE)
+            if (near && !isDrivingActive) {
+                toggleDrivingMode(tile)
+                nearbyTurnedOn = true
+            } else if (!near && nearbyTurnedOn) {
+                nearbyTurnedOn = false
+                if (isDrivingActive) toggleDrivingMode(tile)
+            }
+        }
+    }
+
     private suspend fun toggleDrivingMode(tile: TileDefinition) {
         val am = context.getSystemService(AudioManager::class.java) ?: return
         val nm = context.getSystemService(android.app.NotificationManager::class.java)
