@@ -68,9 +68,19 @@ class SuperShadeAccessibilityService : AccessibilityService() {
     /** Epoch-ms of the last time SuperShade was opened via TYPE_WINDOWS_CHANGED; used to debounce false triggers. */
     @Volatile private var lastShadeOpenTimeMs = 0L
 
+    private var dreamReceiver: android.content.BroadcastReceiver? = null
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        // Close the shade when the screensaver starts, so it isn't left covering it
+        if (dreamReceiver == null) {
+            dreamReceiver = object : android.content.BroadcastReceiver() {
+                override fun onReceive(c: android.content.Context, i: android.content.Intent) = shadeViewModel.close()
+            }.also {
+                registerReceiver(it, android.content.IntentFilter(android.content.Intent.ACTION_DREAMING_STARTED), android.content.Context.RECEIVER_EXPORTED)
+            }
+        }
         DistractionFree.start(this) { on -> shadeViewModel.setDistractionFree(on) }
         android.util.Log.i("SuperShadeA11y", "onServiceConnected: initializing settings observer")
 

@@ -179,6 +179,7 @@ class HeadsUpOverlay(
      * Displays a peek card for [notification].
      */
     fun show(notification: ShadeNotification, autoDismissMs: Long = 4_500L) {
+        if (DistractionFree.isActive) return
         handler.post {
             dismissCurrent()
             val owner = HeadsUpLifecycleOwner()
@@ -284,6 +285,7 @@ class HeadsUpOverlay(
         onSkipPrevious: () -> Unit,
         autoDismissMs: Long = 6_000L,
     ) {
+        if (DistractionFree.isActive) return
         handler.post {
             dismissCurrent()
             val owner = HeadsUpLifecycleOwner()

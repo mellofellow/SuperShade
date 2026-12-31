@@ -407,6 +407,7 @@ class ShadeViewModel(
                 preDrivingSnapshot = null
                 tileRepo.setDrivingActive(false)
                 com.supershade.service.DistractionFree.forcedOff()
+                setSystemPopups(true)
                 syncDndTransitionAndPrompt()
             }
             if (id.contains("hotspot") || id.contains("tether")) {
@@ -425,6 +426,11 @@ class ShadeViewModel(
                 toggleDrivingMode(TileDefinition("driving", "Distraction-free", isDrivingActive, com.supershade.domain.tile.TileCapability.FULL_TOGGLE))
             }
         }
+    }
+
+    private suspend fun setSystemPopups(enabled: Boolean) {
+        val ok = governor.runShell("settings", "put", "global", "heads_up_notifications_enabled", if (enabled) "1" else "0")
+        android.util.Log.i("SuperShade", "system popups enabled=$enabled ok=$ok")
     }
 
     private suspend fun toggleDrivingMode(tile: TileDefinition) {
@@ -464,12 +470,7 @@ class ShadeViewModel(
                 audioRepo?.setStreamVolume(AudioManager.STREAM_MUSIC, fallback)
             }
             audioRepo?.setRingerMode(AudioManager.RINGER_MODE_SILENT)
-            if (nm?.isNotificationPolicyAccessGranted == true && !wasDnd) {
-                try {
-                    nm.setInterruptionFilter(android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY)
-                } catch (_: Exception) {}
-            }
-            lastDndActive = true
+            setSystemPopups(false)
             tileRepo.setVolumeMutedByShade(false)
         } else {
             context.getSharedPreferences("df_snapshot", android.content.Context.MODE_PRIVATE).edit().clear().apply()
@@ -477,6 +478,7 @@ class ShadeViewModel(
             preDrivingSnapshot = null
             isDrivingActive = false
             tileRepo.setDrivingActive(false)
+            setSystemPopups(true)
 
             if (snap != null) {
                 audioRepo?.setRingerMode(snap.ringerMode)

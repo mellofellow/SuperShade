@@ -40,6 +40,7 @@ object DistractionFree {
     private var pending: Ask? = null
     private var started = false
     private var active = false
+    val isActive: Boolean get() = active
     private var driving = false
     private var watching = false   // looking for devices after turning itself off
     private var quiet = false      // user said no; wait until devices leave and return

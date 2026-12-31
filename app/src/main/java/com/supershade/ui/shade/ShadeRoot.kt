@@ -674,9 +674,11 @@ fun ShadeRoot(
                             .drawBehind {
                                 // Fade the last 90dp, around and below the handle, to fully clear
                                 val fadeStart = ((size.height - 95.dp.toPx()) / size.height).coerceIn(0.56f, 1f)
+                                val topFade = (24.dp.toPx() / size.height).coerceIn(0f, 0.5f)
                                 drawRect(
                                     Brush.verticalGradient(
-                                        0.0f to glassBackdrop,
+                                        0.0f to glassBackdrop.copy(alpha = 0f),
+                                        topFade to glassBackdrop,
                                         0.55f to glassBackdrop,
                                         fadeStart to bottomColor,
                                         1.0f to glassBackdrop.copy(alpha = 0f),
