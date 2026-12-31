@@ -501,6 +501,32 @@ class SuperShadeAccessibilityService : AccessibilityService() {
             attachAccessibilityTouchCapture()
         }
     }
+    
+        suspend fun clickScreenRecord(): Boolean {
+        repeat(25) {
+            for (root in windows.mapNotNull { it.root }) {
+                if (root.packageName?.toString() != "com.android.systemui") continue
+                var node = findScreenRecord(root)
+                while (node != null && !node.isClickable) node = node.parent
+                if (node?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK) == true) return true
+            }
+            kotlinx.coroutines.delay(80L)
+        }
+        return false
+    }
+
+    private fun findScreenRecord(
+        node: android.view.accessibility.AccessibilityNodeInfo
+    ): android.view.accessibility.AccessibilityNodeInfo? {
+        val label = "${node.contentDescription} ${node.text}"
+        if (node.isVisibleToUser && label.contains("screen record", ignoreCase = true)) return node
+        for (i in 0 until node.childCount) {
+            val found = node.getChild(i)?.let { findScreenRecord(it) }
+            if (found != null) return found
+        }
+        return null
+    }
+    
 
     override fun onDestroy() {
         super.onDestroy()

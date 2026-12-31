@@ -282,6 +282,13 @@ class TileToggler(
                         collapseShade()
                         delay(250L)
                         governor.showStockQuickSettings()
+                        val clicked = com.supershade.service.SuperShadeAccessibilityService.instance?.clickScreenRecord()
+                        android.util.Log.i("SuperShade", "screen record clicked=$clicked")
+                        if (clicked == true) {
+                            delay(200L)
+                            governor.collapse()
+                        }
+
                     } else {
                         launchScreenRecorderFallback(tile)
                     }
