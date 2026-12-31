@@ -251,15 +251,20 @@ class TileToggler(
                 // Screen Recorder: try privileged SystemUI tile click, then OEM/record intent, else fallback
                  id.contains("record") || id.contains("screenrecord") -> {
                     if (governor.canRunPrivileged) {
+                        val a11y = com.supershade.service.SuperShadeAccessibilityService.instance
                         collapseShade()
-                        delay(250L)
-                        governor.showStockQuickSettings()
-                        val clicked = com.supershade.service.SuperShadeAccessibilityService.instance?.clickScreenRecord()
-                        if (clicked == true) {
-                            delay(200L)
-                            governor.collapse()
+                        delay(400L) // let our shade finish closing before the snapshot
+                        try {
+                            a11y?.let { com.supershade.service.ScreenCover.show(it) }
+                            governor.showStockQuickSettings()
+                            if (a11y?.clickScreenRecord() == true) {
+                                delay(100L)
+                                governor.collapse()
+                                delay(400L) // stay covered while the stock shade closes
+                            }
+                        } finally {
+                            a11y?.let { com.supershade.service.ScreenCover.hide(it) }
                         }
-
                     } else {
                         launchScreenRecorderFallback(tile)
                     }
