@@ -2,6 +2,7 @@ package com.supershade.ui.shade
 
 import android.content.Intent
 import android.os.Build
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.LocalContext
 import com.supershade.haptics.LocalSuperHaptics
 import com.supershade.haptics.SuperHaptics
@@ -670,14 +671,19 @@ fun ShadeRoot(
                                 scaleY = panelScale
                                 transformOrigin = TransformOrigin(0.5f, 0f)
                             }
-                            .background(
-                                Brush.verticalGradient(
-                                    0.0f to glassBackdrop,
-                                    0.55f to glassBackdrop,
-                                    // 0.85f to bottomColor,
-                                    1.0f to bottomColor,
+                            .drawBehind {
+                                // Fade the last 90dp, around and below the handle, to fully clear
+                                val fadeStart = ((size.height - 90.dp.toPx()) / size.height).coerceIn(0.56f, 1f)
+                                drawRect(
+                                    Brush.verticalGradient(
+                                        0.0f to glassBackdrop,
+                                        0.55f to glassBackdrop,
+                                        fadeStart to bottomColor,
+                                        1.0f to glassBackdrop.copy(alpha = 0f),
+                                        endY = size.height,
+                                    )
                                 )
-                            ),
+                            },
                     )
  {
                         if (backdropTheme == BackdropTheme.LIQUID_GLASS) {
