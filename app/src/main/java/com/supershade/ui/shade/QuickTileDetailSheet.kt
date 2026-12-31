@@ -994,7 +994,7 @@ private fun SoundModeDetailContent(
                     icon = Icons.Default.Phone,
                     current = if (ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL) ringVol else 0,
                     max = ringMaxVol,
-                    enabled = ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL,
+                    enabled = true,
                     onVolumeChange = { onSetStreamVolume(android.media.AudioManager.STREAM_RING, it) },
                     haptics = haptics,
                 )
@@ -1005,7 +1005,7 @@ private fun SoundModeDetailContent(
                     icon = Icons.Default.Notifications,
                     current = if (ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL) notifVol else 0,
                     max = notifMaxVol,
-                    enabled = ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL,
+                    enabled = true,
                     onVolumeChange = { onSetStreamVolume(android.media.AudioManager.STREAM_NOTIFICATION, it) },
                     haptics = haptics,
                 )

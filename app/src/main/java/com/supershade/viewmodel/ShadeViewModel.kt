@@ -716,6 +716,21 @@ class ShadeViewModel(
     }
 
     fun setStreamVolumeInDetail(stream: Int, volume: Int) {
+        val am = context.getSystemService(AudioManager::class.java)
+        val isAlert = stream == AudioManager.STREAM_RING || stream == AudioManager.STREAM_NOTIFICATION
+        val unmuting = isAlert && volume > 0 && am != null && am.ringerMode != AudioManager.RINGER_MODE_NORMAL
+        if (unmuting) {
+            audioRepo?.setRingerMode(AudioManager.RINGER_MODE_NORMAL)
+            // In distraction-free, only the dragged slider comes up. Ring stays at its
+            // lowest step for notifications, because Ring at zero mutes them too.
+            if (isDrivingActive) {
+                if (stream == AudioManager.STREAM_RING) {
+                    audioRepo?.setStreamVolume(AudioManager.STREAM_NOTIFICATION, 0)
+                } else {
+                    audioRepo?.setStreamVolume(AudioManager.STREAM_RING, 1)
+                }
+            }
+        }
         audioRepo?.setStreamVolume(stream, volume)
         _state.update { current ->
             val detail = current.activeTileDetail ?: return@update current
@@ -728,6 +743,12 @@ class ShadeViewModel(
                         AudioManager.STREAM_SYSTEM -> detail.copy(sysVol = volume)
                         AudioManager.STREAM_ALARM -> detail.copy(alarmVol = volume)
                         else -> detail
+                    }.let {
+                        if (!unmuting || am == null) it else it.copy(
+                            ringerMode = am.ringerMode,
+                            ringVol = am.getStreamVolume(AudioManager.STREAM_RING),
+                            notifVol = am.getStreamVolume(AudioManager.STREAM_NOTIFICATION),
+                        )
                     }
                 )
             } else current
