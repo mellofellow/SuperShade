@@ -154,6 +154,31 @@ class SuperShadeAccessibilityService : AccessibilityService() {
         }
     }
     
+    private var callListener: android.media.AudioManager.OnModeChangedListener? = null
+
+    /** During a call, leave the top left uncovered so the call pill can be tapped. */
+    private fun watchForCalls() {
+        val audio = getSystemService(android.media.AudioManager::class.java) ?: return
+        if (callListener == null) {
+            callListener = android.media.AudioManager.OnModeChangedListener { makeRoomForCallPill(it) }
+                .also { audio.addOnModeChangedListener(mainExecutor, it) }
+        }
+        makeRoomForCallPill(audio.mode)
+    }
+
+    private fun makeRoomForCallPill(mode: Int) {
+        val view = touchCaptureView ?: return
+        val params = view.layoutParams as? WindowManager.LayoutParams ?: return
+        val inCall = mode == android.media.AudioManager.MODE_IN_CALL ||
+            mode == android.media.AudioManager.MODE_IN_COMMUNICATION
+        val gap = (130 * resources.displayMetrics.density).toInt()
+        params.x = if (inCall) gap else 0
+        params.width = if (inCall) resources.displayMetrics.widthPixels - gap else WindowManager.LayoutParams.MATCH_PARENT
+        try {
+            windowManager?.updateViewLayout(view, params)
+        } catch (_: Throwable) {}
+    }
+
     private fun attachAccessibilityTouchCapture() {
         if (touchCaptureView != null) return
 
@@ -305,6 +330,7 @@ class SuperShadeAccessibilityService : AccessibilityService() {
         touchCaptureView = view
         try {
             wm.addView(view, params)
+            watchForCalls()
             android.util.Log.i("SuperShadeA11y", "TYPE_ACCESSIBILITY_OVERLAY touch window added successfully at height $statusBarHeightPx px")
         } catch (e: Exception) {
             android.util.Log.e("SuperShadeA11y", "Failed to add TYPE_ACCESSIBILITY_OVERLAY window", e)
