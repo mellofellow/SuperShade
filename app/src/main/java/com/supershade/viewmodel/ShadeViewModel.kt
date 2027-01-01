@@ -549,6 +549,18 @@ class ShadeViewModel(
     }
 
     fun openTileDetail(tile: TileDefinition) {
+        // Long press on Screen Record: show the stock shade, pick Screen Record, close after 20s
+        if (tile.id.lowercase().contains("record")) {
+            viewModelScope.launch {
+                close()
+                kotlinx.coroutines.delay(400L)
+                governor.showStockQuickSettings()
+                com.supershade.service.SuperShadeAccessibilityService.instance?.clickScreenRecord()
+                kotlinx.coroutines.delay(20_000L)
+                governor.collapse()
+            }
+            return
+        }
         val id = tile.id.lowercase()
         when {
             id.contains("flashlight") -> {
