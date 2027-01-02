@@ -96,6 +96,26 @@ class NotificationRepository(
     private val _voiceRecorderNotification = MutableStateFlow<ShadeNotification?>(null)
     val voiceRecorderNotification: StateFlow<ShadeNotification?> = _voiceRecorderNotification.asStateFlow()
 
+    /** Opens the phone app's own full-screen call card, which stays until answered or timed out. */
+    private fun openCallScreen(intent: android.app.PendingIntent?, isNew: Boolean) {
+        if (intent == null || com.supershade.service.DistractionFree.isActive) return
+        val service = com.supershade.service.SuperShadeAccessibilityService.instance ?: return
+        val mode = service.getSystemService(android.media.AudioManager::class.java)?.mode
+        // Later updates only reopen it while still ringing, never during the call itself
+        if (!isNew && mode != android.media.AudioManager.MODE_RINGTONE) return
+        try {
+            val options = android.app.ActivityOptions.makeBasic()
+            @Suppress("DEPRECATION")
+            options.setPendingIntentBackgroundActivityStartMode(
+                android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+            )
+            intent.send(service, 0, null, null, null, null, options.toBundle())
+            android.util.Log.i("SuperShade", "call screen requested")
+        } catch (e: Throwable) {
+            android.util.Log.w("SuperShade", "could not open call screen", e)
+        }
+    }
+
     private val _newNotifications = MutableSharedFlow<ShadeNotification>(extraBufferCapacity = 16)
     val newNotifications: SharedFlow<ShadeNotification> = _newNotifications.asSharedFlow()
 
@@ -262,9 +282,7 @@ class NotificationRepository(
             template?.contains("CallStyle") == true
 
         if (isIncomingCall) {
-            try {
-                (sbn.notification?.fullScreenIntent ?: sbn.notification?.contentIntent)?.send()
-            } catch (_: Throwable) {}
+            openCallScreen(sbn.notification?.fullScreenIntent, isNew)
             _newNotifications.tryEmit(shade)
         } else if (isNew && !shade.isGroupSummary && !shade.isOngoing && shade.packageName != "com.supershade") {
             _newNotifications.tryEmit(shade)
