@@ -180,6 +180,11 @@ class HeadsUpOverlay(
      */
     fun show(notification: ShadeNotification, autoDismissMs: Long = 4_500L) {
         if (DistractionFree.isActive) return
+        // Calls are left to Android's banner, which stays up while the phone rings
+        // (the Answer/Decline check covers sorting modes that don't use the Calls category)
+        if (notification.category == com.supershade.domain.notification.model.ShadeCategory.Calls ||
+            notification.actions.any { it.label.equals("Answer", true) || it.label.equals("Decline", true) }
+        ) return
         handler.post {
             dismissCurrent()
             val owner = HeadsUpLifecycleOwner()
