@@ -153,9 +153,9 @@ class StatusBarGovernor(
 
     suspend fun disableExpansion(): Boolean {
         shouldDisableExpansion = true
-        return runShell("cmd", "statusbar", "send-disable-flag", "statusbar-expansion") ||
-            runShell("/system/bin/cmd", "statusbar", "send-disable-flag", "statusbar-expansion") ||
-            runShell("sh", "-c", "cmd statusbar send-disable-flag statusbar-expansion")
+        // Don't set the "statusbar-expansion" flag: it also hides Android's call banners.
+        // The accessibility service closes the stock shade and opens SuperShade instead.
+        return runShell("cmd", "statusbar", "send-disable-flag", "none")
     }
 
     /**
