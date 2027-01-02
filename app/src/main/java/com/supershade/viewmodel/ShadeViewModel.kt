@@ -429,7 +429,7 @@ class ShadeViewModel(
     }
 
     private suspend fun setSystemPopups(enabled: Boolean) {
-        val ok = governor.runShell("settings", "put", "global", "heads_up_notifications_enabled", if (enabled) "1" else "0")
+        val ok = governor.runShell("settings", "put", "global", "heads_up_notifications_enabled", "0") // stock banners stay off
         android.util.Log.i("SuperShade", "system popups enabled=$enabled ok=$ok")
     }
 
