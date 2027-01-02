@@ -1,4 +1,4 @@
-package com.supershade.viewmodel
+﻿package com.supershade.viewmodel
 
 import android.content.Context
 import android.content.Intent
@@ -429,7 +429,7 @@ class ShadeViewModel(
     }
 
     private suspend fun setSystemPopups(enabled: Boolean) {
-        val ok = governor.runShell("settings", "put", "global", "heads_up_notifications_enabled", if (enabled) "1" else "0")
+        val ok = governor.runShell("settings", "put", "global", "heads_up_notifications_enabled", "0") // stock banners stay off; SuperShade shows its own
         android.util.Log.i("SuperShade", "system popups enabled=$enabled ok=$ok")
     }
 
@@ -575,7 +575,7 @@ class ShadeViewModel(
                         activeTileDetail = TileDetailState(
                             type = TileDetailType.FLASHLIGHT,
                             title = "Flashlight",
-                            subtitle = if (tile.isActive) "On • Level $current" else "Off",
+                            subtitle = if (tile.isActive) "On â€¢ Level $current" else "Off",
                             isActive = tile.isActive,
                             torchLevel = current,
                             maxTorchLevel = max,
@@ -671,7 +671,7 @@ class ShadeViewModel(
                         activeTileDetail = TileDetailState(
                             type = TileDetailType.DND,
                             title = "Do Not Disturb",
-                            subtitle = if (isDnd) "Active • Calls and alerts muted" else "Off",
+                            subtitle = if (isDnd) "Active â€¢ Calls and alerts muted" else "Off",
                             isActive = isDnd,
                             settingsAction = Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS,
                         )
@@ -788,7 +788,7 @@ class ShadeViewModel(
             current.copy(
                 activeTileDetail = detail.copy(
                     isActive = newActive,
-                    subtitle = if (newActive) "Active • Calls and alerts muted" else "Off"
+                    subtitle = if (newActive) "Active â€¢ Calls and alerts muted" else "Off"
                 )
             )
         }
@@ -867,7 +867,7 @@ class ShadeViewModel(
                 current.copy(
                     activeTileDetail = detail.copy(
                         torchLevel = level,
-                        subtitle = if (detail.isActive) "On • Level $level" else "Off"
+                        subtitle = if (detail.isActive) "On â€¢ Level $level" else "Off"
                     )
                 )
             } else current
@@ -889,7 +889,7 @@ class ShadeViewModel(
             current.copy(
                 activeTileDetail = detail.copy(
                     isActive = newActive,
-                    subtitle = if (newActive) "On • Level ${detail.torchLevel}" else "Off"
+                    subtitle = if (newActive) "On â€¢ Level ${detail.torchLevel}" else "Off"
                 )
             )
         }
