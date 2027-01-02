@@ -1,4 +1,4 @@
-package com.supershade.ui.shade
+﻿package com.supershade.ui.shade
 
 import android.content.Intent
 import android.os.Build
@@ -779,7 +779,7 @@ fun ShadeRoot(
                         // TOGETHER mode: single unified vertical feed (One UI 8/9 style)
                         // Separate modes: fluid horizontal panel slide
                         if (isTogether) {
-                            // ── TOGETHER MODE: QS tiles on top, notifications below, one scrollable feed ──
+                            // â”€â”€ TOGETHER MODE: QS tiles on top, notifications below, one scrollable feed â”€â”€
                             Column(
                                 modifier = Modifier
                                     .weight(1f, fill = false)
@@ -789,7 +789,7 @@ fun ShadeRoot(
                                 verticalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
                                 if (state.theme == ShadeTheme.Pixel) {
-                                    // ── Pixel Material Expressive Layout in Together Mode ──
+                                    // â”€â”€ Pixel Material Expressive Layout in Together Mode â”€â”€
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
@@ -838,7 +838,7 @@ fun ShadeRoot(
                                             )
                                     }
                                 } else {
-                                    // ── One UI Layout in Together Mode ──
+                                    // â”€â”€ One UI Layout in Together Mode â”€â”€
                                     // Compact QS row (always visible at top, draggable to expand/collapse with spring physics)
                                     Box(
                                         modifier = Modifier
@@ -946,7 +946,7 @@ fun ShadeRoot(
                                 }
 
                                 // Category bar + notification feed (inline, not in a nested LazyColumn
-                                // since we're inside verticalScroll — so we expand the list inline)
+                                // since we're inside verticalScroll â€” so we expand the list inline)
                                 val showCategoriesTogether = state.showCategoryBar &&
                                     state.classificationMode != com.supershade.settings.ClassificationMode.UNIFIED &&
                                     state.allNotifications.isNotEmpty()
@@ -1360,7 +1360,7 @@ fun ShadeRoot(
                             }
                         }
 
-                        // Bottom drag-handle — swipe up to dismiss with spring physics, or tap for fast quick-close
+                        // Bottom drag-handle â€” swipe up to dismiss with spring physics, or tap for fast quick-close
                         var hasHandleFiredHaptic by remember { mutableStateOf(false) }
                         val handlePullProgress = (-dragOffset.value / dismissThresholdPx).coerceIn(0f, 1.5f)
                         val animatedHandleWidth by animateDpAsState(
@@ -1388,7 +1388,7 @@ fun ShadeRoot(
                                         onDismiss()
                                     }
                                 }
-                                .padding(top = 4.dp, bottom = 10.dp),
+                                .padding(top = 0.dp, bottom = 14.dp),
                             contentAlignment = Alignment.TopCenter,
                         ) {
                             Box(
